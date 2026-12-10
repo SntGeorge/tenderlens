@@ -36,7 +36,7 @@ DEFAULTS: dict = {
         "P9": {"min_joint_lots": 6, "min_tenders": 3, "max_cv": 0.02, "min_price_variation": 0.05},
         "P10": {"min_firm_tenders": 5, "min_joint_tenders": 5, "min_lift": 3.0, "min_share": 0.5},
         "P11": {"min_events": 3, "min_buyers": 2},
-        "P12": {"era_split_year": 2024},   # short windows are judged within an era (before / from this year); set it to your data
+        "P12": {"era_split_year": 2022},   # short windows are judged within an era (before / from this year); set it to your data
         # site/patterns.html: breakdowns by year, type and buyer group only for patterns with this many hits
         "public": {"min_hits_for_breakdowns": 10},
     },

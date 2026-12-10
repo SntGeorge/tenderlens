@@ -2,8 +2,8 @@
 // table with CSV export. The functions that take no DOM run under node (site/tests/investigate.test.js); the DOM builders take the document as an
 // argument, so a test can pass a small fake. Everything that comes from the data files goes into the page as text, never as markup.
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) { module.exports = factory(); } else { root.TLInvestigate = factory(); }
-})(typeof self !== "undefined" ? self : this, function () {
+  if (typeof module === "object" && module.exports) { module.exports = factory(require("./netlayout.js")); } else { root.TLInvestigate = factory(root.TLNetLayout); }
+})(typeof self !== "undefined" ? self : this, function (NET) {
   "use strict";
   var LANGS = ["en"], LOCALE = { en: "en-US" };
   var HEX12 = /^[0-9a-f]{12}$/, LIST_ID = /^[a-z0-9_]{1,40}$/;
@@ -359,31 +359,8 @@
     for (var i = 0; i < bins.length; i++) { if ((bins[i].lo == null || v >= bins[i].lo) && (bins[i].hi == null || v < bins[i].hi)) { return i; } }
     return -1;
   }
-  // who bids with whom: the centre, the first ring evenly around it, each first-ring company's own partners in its sector of the second ring.
-  // rows: pairs { a, b, n_tenders, ... } with the pairs of the centre first; returns positions in a W x H box.
-  function networkLayout(center, rows, max1, max2) {
-    var ring1 = [], kids = {}, pos = {}, seen = {}, n2 = 0;
-    rows.forEach(function (r) { var o = r.a === center ? r.b : r.b === center ? r.a : null; if (o && ring1.indexOf(o) < 0 && ring1.length < max1) { ring1.push(o); } });
-    seen[center] = true; ring1.forEach(function (k) { seen[k] = true; kids[k] = []; });
-    // the second ring is dealt out in turns, so that every first-ring company shows its strongest partners (rows come strongest first)
-    var cand = {}; ring1.forEach(function (k) { cand[k] = []; });
-    rows.forEach(function (r) { [[r.a, r.b], [r.b, r.a]].forEach(function (p) { if (cand[p[0]] && !seen[p[1]] && cand[p[0]].indexOf(p[1]) < 0) { cand[p[0]].push(p[1]); } }); });
-    for (var more = true; more && n2 < max2;) {
-      more = false;
-      ring1.forEach(function (k) {
-        while (cand[k].length && n2 < max2) { var c = cand[k].shift(); if (!seen[c]) { kids[k].push(c); seen[c] = true; n2++; more = true; return; } }
-      });
-    }
-    var W = 680, H = 520, cx = W / 2, cy = H / 2, R1 = 140, R2 = 228, n1 = Math.max(ring1.length, 1), sector = 2 * Math.PI / n1;
-    var r1 = function (v) { return Math.round(v * 10) / 10; };
-    pos[center] = [cx, cy];
-    ring1.forEach(function (k, i) {
-      var a = -Math.PI / 2 + i * sector; pos[k] = [r1(cx + R1 * Math.cos(a)), r1(cy + R1 * Math.sin(a))];
-      var c = kids[k], m = c.length;
-      c.forEach(function (kk, j) { var b = a + (m > 1 ? (j / (m - 1) - 0.5) * sector * 0.8 : 0); pos[kk] = [r1(cx + R2 * Math.cos(b)), r1(cy + R2 * Math.sin(b))]; });
-    });
-    return { pos: pos, ring1: ring1, ring2: Object.keys(pos).filter(function (k) { return k !== center && ring1.indexOf(k) < 0; }), W: W, H: H, cx: cx };
-  }
+  // who bids with whom: the layout lives in netlayout.js (shared with the home page)
+  function networkLayout(center, rows, max1, max2) { return NET.networkLayout(center, rows, max1, max2); }
   // the network section of the organisation profile: an SVG (names of the centre and the first ring, the others on hover; every node links to its
   // profile) and, for a screen reader or a phone, the first ring as a table behind "show the numbers"
   function networkBlock(doc, ctx, key, centerName, rows, max1, max2) {

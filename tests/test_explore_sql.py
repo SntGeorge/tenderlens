@@ -159,3 +159,11 @@ def test_network_of_an_organisation_matches_a_plain_count(explore_dir, monkeypat
 def test_network_rejects_a_bad_key():
     with pytest.raises(subprocess.CalledProcessError):
         js('Q.orgNetwork("x\\u0027 OR 1=1 --")')
+
+
+def test_the_home_page_network_is_the_explorer_query(explore_dir):
+    import json as _json
+
+    net = _json.loads((explore_dir / "network.json").read_text(encoding="utf-8"))
+    assert net["center"] and net["pairs"] and len({p["a"] for p in net["pairs"]} | {p["b"] for p in net["pairs"]}) <= 1 + net["ring1"] + net["ring2"]
+    assert all(p["na"] and p["nb"] for p in net["pairs"])

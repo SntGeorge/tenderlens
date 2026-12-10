@@ -10,6 +10,8 @@ Competition indicators, recurring patterns and a browser-based explorer for publ
 * **Explorer**: a static site that queries Parquet files in the browser (DuckDB-WASM over HTTP range requests). It has tender cards,
   company and buyer profiles (with a who-bids-with-whom graph built from the public bids), lot lists and a read-only SQL box. No server, and no third-party domain: every script, the WebAssembly
   engine and the chart library are served from the site itself under a strict Content Security Policy.
+* **Home page**: a gallery of seven chart forms on the same synthetic data (a line with a direct label, a heat map, a beeswarm, concentration
+  curves, a co-bidding network, small multiples, counts from tenders to winners), plain SVG with a CSV file and a table for every chart.
 * **Privacy gate**: private persons and sole traders are never published by name or id. The rule is "in doubt, mask", and the marker words
   are configuration (English and Russian examples ship in `config/privacy.json`), so the rule works in any language.
 * **Synthetic generator**: invented buyers, companies, tenders, bids and live auction steps, shaped by rounded, shifted parameters, with one
@@ -40,7 +42,7 @@ config/synthetic.toml ──► tenderlens.synth.generate ──► data/synthet
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
 export PYTHONPATH=src
-bash scripts/fetch_vendor.sh                                       # DuckDB-WASM and ECharts into site/vendor/ (npm, SHA-384 checked)
+bash scripts/fetch_vendor.sh                                       # DuckDB-WASM into site/vendor/ (npm, SHA-384 checked)     
 
 python -m tenderlens.synth.generate --out data/synthetic --seed 7  # five Parquet tables + synth_truth.json
 python -m tenderlens.privacy --check data/synthetic               # the privacy gate
@@ -58,12 +60,12 @@ Each synthetic dataset contains one planted case of each of the 12 patterns (`sy
 
 | seed | planted cases found | other hits | of them on planted companies | background |
 |-----:|--------------------:|-----------:|-----------------------------:|-----------:|
-| 7 (the demo) | 12 of 12 | 31 | 6 | 25 |
-| 1 | 12 of 12 | 31 | 5 | 26 |
-| 2 | 12 of 12 | 31 | 6 | 25 |
-| 3 | 12 of 12 | 36 | 5 | 31 |
+| 7 (the demo) | 12 of 12 | 30 | 6 | 24 |
+| 1 | 12 of 12 | 35 | 6 | 29 |
+| 2 | 12 of 12 | 28 | 6 | 22 |
+| 3 | 12 of 12 | 29 | 7 | 22 |
 
-Recall on the planted cases is 100% on all four seeds. Precision against the planted answers alone would be low (12 of 43 on seed 7), and
+Recall on the planted cases is 100% on all four seeds. Precision against the planted answers alone would be low (12 of 42 on seed 7), and
 that is expected rather than a defect. The other hits come from two places:
 
 * **Planted cases seen by a second pattern.** The companies and buyers of one planted case often fit a neighbouring pattern as well (a
@@ -101,7 +103,8 @@ src/tenderlens/
               published.py (nothing private in a published folder), range_server.py (local server with range requests),
               synth/ generator (generate.py) and known-answer check (truth.py)
 config/       flags.json (thresholds), privacy.json (markers), synthetic.toml (generator parameters)
-site/         the static demo (en, ru); site/data/*.json are the committed aggregates of seed 7; site/vendor/ local engine files
+site/         the static demo (en, ru): gallery.js (home charts), explore*.js, netlayout.js; site/data/*.json are the committed aggregates
+              of seed 7; site/vendor/ local engine files
 scripts/      fetch_vendor.sh
 docs/         data-model.md, flags.md, patterns.md, vendor.md
 tests/        Python tests; site/tests/ JavaScript tests (node --test)
@@ -109,4 +112,4 @@ tests/        Python tests; site/tests/ JavaScript tests (node --test)
 
 ## Licences
 
-Code: MIT. Synthetic data: CC0. The vendored DuckDB-WASM module and the fetched ECharts keep their own licences (`docs/vendor.md`).
+Code: MIT. Synthetic data: CC0. The vendored and fetched DuckDB-WASM files keep their own licences (`docs/vendor.md`).

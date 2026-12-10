@@ -16,5 +16,4 @@ __pycache__/
 # fetched by scripts/fetch_vendor.sh (SHA-384 checked): too big for git, served from the site's own domain
 site/vendor/duckdb-eh.wasm
 site/vendor/duckdb-browser-eh.worker.js
-site/vendor/echarts-*.min.js
 CLAUDE.md

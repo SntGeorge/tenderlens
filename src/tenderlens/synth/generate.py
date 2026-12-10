@@ -160,15 +160,11 @@ class Generator:
         # real bids per lot as shares of 1..5 and 6+ (awarded and other tenders), when the parameter file has them
         self.real_n = {fam: b.get(f"real_per_lot_share_{fam}") for fam in ("awarded", "other")}
         self.big_n = sampler(b["real_per_lot_6plus_q"], 6, 1.5, QS[:3]) if "real_per_lot_6plus_q" in b else None
-        # implausible bids: up to two draws per lot with bids (1.3 on average), each with p_implausible, so that they make ``implausible_share``
-        # of all bids: x implausible bids per lot next to m real ones give x / (m + x)
-        s_imp = float(b["implausible_share"])
-        if self.real_n["awarded"] and self.big_n is not None:
-            sh = self.real_n["awarded"]
-            m = sum(float(v) * (7.5 if k.endswith("_plus") else int(k[1:])) for k, v in sh.items()) / sum(float(v) for v in sh.values())
-            self.p_implausible = min(0.9, s_imp * m / (1 - s_imp) / 1.3)
-        else:
-            self.p_implausible = min(0.9, 2.0 * s_imp)
+        # implausible bids: a share of the lots with bids gets some (``lots_with_implausible_share``), how many from ``implausible_per_lot_share``
+        # (1, 2, 3, 4+); an older parameter file with only ``implausible_share`` (of all bids) gets one or two per lot at a matching rate
+        self.imp_lots = b.get("lots_with_implausible_share")
+        self.imp_n = b.get("implausible_per_lot_share")
+        self.p_implausible = min(0.9, 2.0 * float(b.get("implausible_share", 0.1)))
         self.window = sampler(t["window_days_q"], 7.5, 1.3, QS[:3])
         self.drops = {int(k.split("_")[1]): sampler(v, -2.0, 1.1, (0.25, 0.5, 0.75, 0.9), log=False) for k, v in params["winner_drop_pct_q"].items()}
         self.first_ratio = sampler([min(x, 1.6) for x in b["first_ratio_q"]], 0.7, 1.0, QS[:3])
@@ -290,19 +286,21 @@ class Generator:
             return float(b["rejected_share"]) * 0.55
         return float(by_n.get(f"n{n}", by_n.get("n5_plus", 0.2)) if n < 5 else by_n.get("n5_plus", 0.2))
 
-    def when(self) -> datetime:
-        """A publication time: the years before ``window_rule_year`` get ``tenders.early_era_share`` of the tenders (more in later years within
-        each era), the months follow ``tenders.month_share`` (the end-of-year peak)."""
-        early = self.p["tenders"].get("early_era_share")
-        if early is None:
-            year = self.start.year + min(self.years - 1, int(self.years * self.rng.random() ** 0.6))
+    def implausible_bidders(self) -> list[int]:
+        """The companies that place implausible bids in one lot (none in most lots), each at most once."""
+        if self.imp_lots is None or not self.imp_n:
+            k = sum(1 for _ in range(2 if self.rng.random() < 0.3 else 1) if self.rng.random() < self.p_implausible)
+        elif self.rng.random() >= float(self.imp_lots):
+            return []
         else:
-            n_early = max(1, self.rule_year - self.start.year)
-            n_late = max(1, self.start.year + self.years - self.rule_year)
-            if self.rng.random() < float(early):
-                year = self.start.year + min(n_early - 1, int(n_early * self.rng.random() ** 0.7))
-            else:
-                year = self.rule_year + min(n_late - 1, int(n_late * self.rng.random() ** 0.8))
+            n = pick_share(self.rng, self.imp_n)
+            k = self.rng.randint(4, 6) if n.endswith("_plus") else int(n[1:])
+        return self.rng.sample(self.implausible_pool, min(k, len(self.implausible_pool)))
+
+    def when(self) -> datetime:
+        """A publication time: every year of the period equally likely (the synthetic data have no gaps of collection), the months follow
+        ``tenders.month_share`` (the end-of-year peak)."""
+        year = self.start.year + self.rng.randrange(self.years)
         month = self.rng.choices(range(1, 13), self.month_w)[0]
         day = self.rng.randint(1, 28)
         return datetime(year, month, day, self.rng.randint(9, 17), self.rng.randint(0, 59), self.rng.randint(0, 59))
@@ -337,10 +335,9 @@ class Generator:
                     who = self.bidders(cpv[:2] if cpv else div, when, k)
                     for sid in who:
                         lot.bids.append(Bid(sid, rejected=self.rng.random() < self.p_rejected(len(who))))
-                    # implausible bids come from a small pool of companies, in many lots (``implausible_share`` of all bids)
-                    for _ in range(2 if self.rng.random() < 0.3 else 1):
-                        if self.rng.random() < self.p_implausible:
-                            lot.bids.append(Bid(self.rng.choice(self.implausible_pool), implausible=True, rejected=self.rng.random() < 0.95))
+                    # implausible bids come from a small pool of companies (``lots_with_implausible_share`` of the lots get some)
+                    for sid in self.implausible_bidders():
+                        lot.bids.append(Bid(sid, implausible=True, rejected=self.rng.random() < 0.95))
                     if self.rng.random() < FAULTS["test_lots"]:
                         lot.bids.append(Bid(None, test=True))
                 t.lots.append(lot)
@@ -418,8 +415,8 @@ class Generator:
     def _window(self, when: datetime) -> float:
         """Days to the bid deadline. Before ``window_rule_year`` a share of the windows is short; from it on the minimum is respected."""
         t = self.p["tenders"]
-        if "short_window_share_all" in t and "early_era_share" in t:   # the early-era rate that gives the overall share
-            rate = min(0.9, float(t["short_window_share_all"]) / float(t["early_era_share"]))
+        if "short_window_share_all" in t:   # the early-era rate that gives the overall share (the years are equally likely)
+            rate = min(0.9, float(t["short_window_share_all"]) * self.years / max(1, self.rule_year - self.start.year))
         else:
             rate = float(t["short_window_share_early"])
         if when.year < self.rule_year and self.rng.random() < rate:

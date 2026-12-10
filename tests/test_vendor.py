@@ -22,7 +22,6 @@ def test_vendored_module_is_the_reviewed_file():
 FETCHED = {   # scripts/fetch_vendor.sh puts these next to the module (git-ignored); the pages check the same hashes in the browser
     "duckdb-eh.wasm": "sha384-X+z3uPDAPgNRg46jE81hoYcFpqIldlaUZDbfXldV3vYqL/cNDokT3bLYHRyJKnb+",
     "duckdb-browser-eh.worker.js": "sha384-C3TwR86mkPkyV/7hsKtVRUaTIevJNToxQz9GI4YomfKCD3SjBdQLRJUH4uyka/1V",
-    "echarts-5.5.1.min.js": "sha384-Mx5lkUEQPM1pOJCwFtUICyX45KNojXbkWdYhkKUKsbv391mavbfoAmONbzkgYPzR",
 }
 ROOT = SITE.parent
 
@@ -33,11 +32,11 @@ def sri(p: Path) -> str:
 
 def test_the_same_hashes_in_the_fetch_script_and_the_pages():
     script = (ROOT / "scripts" / "fetch_vendor.sh").read_text(encoding="utf-8")
-    explore, app = (SITE / "explore.js").read_text(encoding="utf-8"), (SITE / "app.js").read_text(encoding="utf-8")
+    explore = (SITE / "explore.js").read_text(encoding="utf-8")
     for name, h in FETCHED.items():
         assert f"{name} \"{h}\"" in script, name
-        assert h in (explore if name.startswith("duckdb") else app), name
-        assert f"vendor/{name}" in (explore if name.startswith("duckdb") else app), name
+        assert h in explore and f"vendor/{name}" in explore, name
+    assert "echarts" not in script and not (SITE / "app.js").exists()   # the home page draws its charts itself
 
 
 @pytest.mark.parametrize("name", sorted(FETCHED))
@@ -50,7 +49,7 @@ def test_fetched_files_have_the_pinned_hash(name):
 
 def test_fetched_files_stay_out_of_git():
     ignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
-    assert "site/vendor/duckdb-eh.wasm" in ignore and "site/vendor/duckdb-browser-eh.worker.js" in ignore and "site/vendor/echarts-*.min.js" in ignore
+    assert "site/vendor/duckdb-eh.wasm" in ignore and "site/vendor/duckdb-browser-eh.worker.js" in ignore
 
 
 def test_explorer_uses_local_files_only():

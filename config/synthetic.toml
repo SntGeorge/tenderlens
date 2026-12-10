@@ -10,19 +10,18 @@ lots_per_tender_q_failed = [0.9, 1.8, 4.5, 35.0]
 window_days_q = [12.0, 13.0, 14.0]
 short_window_share_early = 0.34
 relaunch_share_of_codes = 0.015
-early_era_share = 0.32
 short_window_share_all = 0.1
 
 [tenders.status_share]
-evaluation = 0.0052
 failed = 0.26
 canceled = 0.0186
 awarded = 0.68
+evaluation = 0.0052
 
 [tenders.type_share]
+works = 0.019
 services = 0.14
 goods = 0.96
-works = 0.019
 
 [tenders.month_share]
 m01 = 0.06
@@ -55,25 +54,25 @@ round_share = 0.8
 [estimates.log_mean]
 agency = 6.6
 utility = 5.0
+hospital = 4.9
 municipality = 5.5
 other = 6.6
-hospital = 4.9
 all = 6.2
 
 [estimates.log_sd]
 agency = 2.1
 utility = 2.1
+hospital = 1.7
 municipality = 2.1
 other = 1.8
-hospital = 1.7
 all = 2.3
 
 [bids]
 bids_per_lot_q = [2.2, 4.4, 6.6, 11.0]
 rejected_share = 0.4
-implausible_share = 0.18
 vat_share = 0.64
 first_at_estimate_share = 0.35
+lots_with_implausible_share = 0.33
 real_per_lot_6plus_q = [6.4, 7.3, 9.1]
 rejected_failed = 0.87
 masked_share = 0.226
@@ -96,15 +95,21 @@ n4 = 0.073
 n5 = 0.04
 n6_plus = 0.056
 
+[bids.implausible_per_lot_share]
+n1 = 0.55
+n2 = 0.25
+n3 = 0.076
+n4_plus = 0.03
+
 [bids.rejected_by_n]
 n1 = 0.17
-n2 = 0.26
+n2 = 0.28
 n3 = 0.2
 n4 = 0.19
 n5_plus = 0.19
 
 [winner_drop_pct_q]
-valid_1 = [0.0, 0.025, 1.2, 11.6]
+valid_1 = [0.0, 0.028, 1.4, 13.0]
 valid_2 = [1.83, 11.2, 25.0, 41.0]
 valid_3 = [15.0, 29.0, 47.0, 66.0]
 valid_4 = [23.0, 37.0, 55.0, 72.0]
@@ -133,7 +138,7 @@ suppliers = 3000
 masked_supplier_share = 0.1
 start_year = 2019
 years = 8
-window_rule_year = 2024
+window_rule_year = 2022
 max_lots_per_tender = 40
 currency = "CU"
 vat_pct = 20

@@ -28,7 +28,7 @@ CUBE_MAX_BYTES = 400_000
 PRICE_EDGES = [round(i / 10, 1) for i in range(10)] + list(range(1, 101))   # price chart: bin edges of the drop below the estimate, percent (tenths up to 1, then whole points)
 PRICE_BINS = len(PRICE_EDGES) - 1   # 109 bins; two more counts come first: "above the estimate" and "exactly at it"
 PRICE_GROUPS = ("1", "2", "3", "4", "5+")   # lots by the number of valid bids
-FILES = ("summary.json", "by_year.json", "by_type.json", "price_drop.json", "price_by_bidders.json", "implausible.json")
+FILES = ("summary.json", "by_year.json", "by_type.json", "price_drop.json", "price_by_bidders.json", "implausible.json", "gallery.json")
 RELEASE_FILE = "release.json"   # where the data tables are published; the demo has no release
 
 
@@ -192,6 +192,58 @@ def _synthetic(data_dir) -> dict | None:
     return {"seed": r.get("seed")} if r.get("synthetic") else None
 
 
+SWARM_GROUPS = ("1", "2", "3", "4", "5+")   # gallery: the winner's drop by the number of valid bids
+SWARM_POINTS = 160                          # points per group: an even sample over the lots in a fixed order (tid, lot)
+CONC_TOP = 20                               # concentration curve: the top 1..20 suppliers of a buyer type
+CONC_TYPES = 4                              # the buyer types with most won lots
+
+
+def _gallery(con) -> dict:
+    """Aggregates for the home page's charts (no names, no ids): one valid bid by year, lots by month and year, a sample of the winner's price drop
+    by the number of valid bids, the concentration of won lots by buyer type, one valid bid by year for every buyer type, and the counts from
+    tenders to winners. Every value is a count, a share computed from counts, or a price drop of one lot (rounded to 0.1)."""
+    one = [{"year": y, "lots": n, "one_valid_bid": k, "pct": _pct(k, n)} for y, n, k in con.execute(
+        "SELECT yr, count(*), count(*) FILTER (WHERE single OR elim) FROM pop WHERE yr IS NOT NULL GROUP BY 1 ORDER BY 1").fetchall()]
+    season = con.execute("""SELECT year(t.publish_time) AS y, month(t.publish_time) AS m, count(*) FROM lots l JOIN tenders t USING (tid)
+                            WHERE t.publish_time IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2""").fetchall()
+    years = sorted({y for y, _, _ in season})
+    grid = {y: [0] * 12 for y in years}
+    for y, m, n in season:
+        grid[y][m - 1] = n
+    groups = []
+    grp = "CASE WHEN n_valid >= 5 THEN '5+' ELSE CAST(n_valid AS VARCHAR) END"
+    for g in SWARM_GROUPS:
+        n, med = con.execute(f"SELECT count(*), median(drop_pct) FROM pop WHERE has_drop AND {grp} = ?", [g]).fetchone()
+        step = max(1, n // SWARM_POINTS)
+        pts = [round(float(v), 1) for (v,) in con.execute(f"""SELECT drop_pct FROM (SELECT drop_pct, row_number() OVER (ORDER BY tid, lot_no) - 1 AS i
+                   FROM pop WHERE has_drop AND {grp} = ?) WHERE i % {step} = 0 ORDER BY i LIMIT {SWARM_POINTS}""", [g]).fetchall()]
+        groups.append({"valid_bids": g, "lots": n, "median": None if med is None else round(float(med), 1), "sample": pts})
+    won = """SELECT t.btype, w.supplier_id, coalesce(w.is_ie, FALSE) AS masked FROM pop p JOIN winner w USING (tid, lot_no) JOIN tinfo t USING (tid)"""
+    conc = []
+    for ty, n in con.execute(f"SELECT btype, count(*) FROM ({won}) GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT {CONC_TYPES}").fetchall():
+        tops = [k for (k,) in con.execute(f"""SELECT count(*) AS k FROM ({won}) WHERE btype = ? AND NOT masked AND supplier_id IS NOT NULL
+                                              GROUP BY supplier_id ORDER BY k DESC LIMIT {CONC_TOP}""", [ty]).fetchall()]
+        cum, acc = [], 0
+        for k in tops:
+            acc += k
+            cum.append(_pct(acc, n))
+        conc.append({"type": ty, "won_lots": n, "top_n_pct": cum})
+    small = {}
+    for ty, y, n, k in con.execute("""SELECT t.btype, p.yr, count(*), count(*) FILTER (WHERE p.single OR p.elim) FROM pop p JOIN tinfo t USING (tid)
+                                      WHERE p.yr IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2""").fetchall():
+        small.setdefault(ty, []).append({"year": y, "lots": n, "pct": _pct(k, n)})
+    n_t, n_l, n_b, n_v, n_w = con.execute("""SELECT (SELECT count(*) FROM tenders), (SELECT count(*) FROM lots), (SELECT count(*) FROM bids),
+        (SELECT count(*) FROM bj WHERE NOT excluded AND NOT rejected), (SELECT count(*) FROM winner)""").fetchone()
+    return {"population": {"one_valid_bid": "lots of awarded tenders with at least one valid bid", "season": "all lots, by the tender's publication month",
+                           "swarm": "awarded lots with a valid first-place bid and a comparable estimate", "concentration": "won lots of awarded tenders, by buyer type; masked winners count in the base only",
+                           "funnel": "all tenders, lots and bids; valid = not rejected, not implausible, not a test entry; winners = valid first-place bids"},
+            "one_valid_bid_by_year": one, "season": {"years": years, "lots": [grid[y] for y in years]},
+            "swarm": {"points_per_group": SWARM_POINTS, "groups": groups},
+            "concentration": {"top": CONC_TOP, "types": conc},
+            "small_multiples": [{"type": ty, "years": rows} for ty, rows in sorted(small.items())],
+            "funnel": [{"step": "tenders", "n": n_t}, {"step": "lots", "n": n_l}, {"step": "bids", "n": n_b}, {"step": "valid_bids", "n": n_v}, {"step": "winners", "n": n_w}]}
+
+
 def build(data_dir: str | Path, out_dir: str | Path = "site/data", config: dict | None = None, generated_at: datetime | None = None) -> dict:
     cfg = config if config is not None else load_config(DEFAULT_PATH)
     con = S.connect(data_dir)
@@ -209,6 +261,7 @@ def build(data_dir: str | Path, out_dir: str | Path = "site/data", config: dict 
         by_bidders = _price_by_bidders(con)
         implausible = _implausible(con, cfg)
         cube = _cube(con)
+        gallery = _gallery(con)
         year_tenders = dict(con.execute("SELECT year(publish_time), count(*) FROM tenders WHERE publish_time IS NOT NULL GROUP BY 1 ORDER BY 1").fetchall())
 
         n_tenders, n_awarded, n_lots, n_bids, first, last = con.execute("""
@@ -240,7 +293,7 @@ def build(data_dir: str | Path, out_dir: str | Path = "site/data", config: dict 
         "currency": cube["currency"],
         "median_drop_pct": {"single_bid": drop["single_bid"]["median_drop_pct"], "competitive": drop["competitive"]["median_drop_pct"], "all": med_all},
     }
-    files = {"summary.json": summary, "by_year.json": by_year, "by_type.json": by_type, "price_drop.json": drop, "price_by_bidders.json": by_bidders, "implausible.json": implausible, CUBE_FILE: cube}
+    files = {"summary.json": summary, "by_year.json": by_year, "by_type.json": by_type, "price_drop.json": drop, "price_by_bidders.json": by_bidders, "implausible.json": implausible, "gallery.json": gallery, CUBE_FILE: cube}
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     for name, data in files.items():

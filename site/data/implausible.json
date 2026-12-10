@@ -2,71 +2,71 @@
  "population": "awarded tenders",
  "ratio": 10.0,
  "tenders": {
-  "awarded": 1983,
-  "with_implausible_bid": 1545,
-  "pct": 77.91
+  "awarded": 1991,
+  "with_implausible_bid": 1347,
+  "pct": 67.65
  },
  "lots": {
-  "with_bids": 18466,
-  "with_implausible_bid": 8646,
-  "pct": 46.82
+  "with_bids": 19537,
+  "with_implausible_bid": 6413,
+  "pct": 32.82
  },
  "bids": {
-  "all": 53525,
-  "implausible": 9520,
-  "pct": 17.79,
-  "implausible_rejected_pct": 95.17
+  "all": 56890,
+  "implausible": 10101,
+  "pct": 17.76,
+  "implausible_rejected_pct": 94.76
  },
  "lots_by_year": {
   "min_lots_per_row": 200,
   "rows": [
    {
     "year": 2019,
-    "lots_with_bids": 737,
-    "with_implausible_bid": 332,
-    "pct": 45.05
+    "lots_with_bids": 2808,
+    "with_implausible_bid": 949,
+    "pct": 33.8
    },
    {
     "year": 2020,
-    "lots_with_bids": 926,
-    "with_implausible_bid": 421,
-    "pct": 45.46
+    "lots_with_bids": 2385,
+    "with_implausible_bid": 762,
+    "pct": 31.95
    },
    {
     "year": 2021,
-    "lots_with_bids": 1206,
-    "with_implausible_bid": 547,
-    "pct": 45.36
+    "lots_with_bids": 2162,
+    "with_implausible_bid": 720,
+    "pct": 33.3
    },
    {
     "year": 2022,
-    "lots_with_bids": 1388,
-    "with_implausible_bid": 656,
-    "pct": 47.26
+    "lots_with_bids": 2533,
+    "with_implausible_bid": 787,
+    "pct": 31.07
    },
    {
     "year": 2023,
-    "lots_with_bids": 1322,
-    "with_implausible_bid": 590,
-    "pct": 44.63
+    "lots_with_bids": 2491,
+    "with_implausible_bid": 835,
+    "pct": 33.52
    },
    {
     "year": 2024,
-    "lots_with_bids": 2931,
-    "with_implausible_bid": 1338,
-    "pct": 45.65
+    "lots_with_bids": 2348,
+    "with_implausible_bid": 787,
+    "pct": 33.52
    },
    {
     "year": 2025,
-    "lots_with_bids": 4792,
-    "with_implausible_bid": 2288,
-    "pct": 47.75
+    "lots_with_bids": 1865,
+    "with_implausible_bid": 572,
+    "pct": 30.67
    },
    {
     "year": 2026,
-    "lots_with_bids": 5164,
-    "with_implausible_bid": 2474,
-    "pct": 47.91
+    "lots_with_bids": 2945,
+    "with_implausible_bid": 1001,
+    "pct": 33.99
    }
   ],
   "not_shown_too_few_lots": []
@@ -76,59 +76,59 @@
   "rows": [
    {
     "year": 2019,
-    "tenders": 91,
-    "with_implausible_bid": 58,
-    "pct": 63.74,
-    "implausible_bids": 367
+    "tenders": 254,
+    "with_implausible_bid": 177,
+    "pct": 69.69,
+    "implausible_bids": 1538
    },
    {
     "year": 2020,
-    "tenders": 119,
-    "with_implausible_bid": 75,
-    "pct": 63.03,
-    "implausible_bids": 470
+    "tenders": 279,
+    "with_implausible_bid": 177,
+    "pct": 63.44,
+    "implausible_bids": 1155
    },
    {
     "year": 2021,
-    "tenders": 144,
-    "with_implausible_bid": 102,
-    "pct": 70.83,
-    "implausible_bids": 592
+    "tenders": 218,
+    "with_implausible_bid": 144,
+    "pct": 66.06,
+    "implausible_bids": 1166
    },
    {
     "year": 2022,
-    "tenders": 160,
-    "with_implausible_bid": 114,
-    "pct": 71.25,
-    "implausible_bids": 727
+    "tenders": 277,
+    "with_implausible_bid": 170,
+    "pct": 61.37,
+    "implausible_bids": 1266
    },
    {
     "year": 2023,
-    "tenders": 163,
-    "with_implausible_bid": 122,
-    "pct": 74.85,
-    "implausible_bids": 662
+    "tenders": 232,
+    "with_implausible_bid": 170,
+    "pct": 73.28,
+    "implausible_bids": 1332
    },
    {
     "year": 2024,
-    "tenders": 323,
-    "with_implausible_bid": 264,
-    "pct": 81.73,
-    "implausible_bids": 1469
+    "tenders": 230,
+    "with_implausible_bid": 171,
+    "pct": 74.35,
+    "implausible_bids": 1225
    },
    {
     "year": 2025,
-    "tenders": 468,
-    "with_implausible_bid": 388,
-    "pct": 82.91,
-    "implausible_bids": 2489
+    "tenders": 232,
+    "with_implausible_bid": 148,
+    "pct": 63.79,
+    "implausible_bids": 860
    },
    {
     "year": 2026,
-    "tenders": 515,
-    "with_implausible_bid": 422,
-    "pct": 81.94,
-    "implausible_bids": 2744
+    "tenders": 269,
+    "with_implausible_bid": 190,
+    "pct": 70.63,
+    "implausible_bids": 1559
    }
   ],
   "not_shown_too_few_tenders": [],
@@ -136,10 +136,10 @@
  },
  "concentration": {
   "companies": 51,
-  "bids_by_companies": 9520,
+  "bids_by_companies": 10101,
   "firms_for_50pct_of_bids": 24,
   "firms_for_90pct_of_bids": 45,
-  "top10_firms_pct_of_bids": 22.11,
+  "top10_firms_pct_of_bids": 21.67,
   "bids_by_masked_bidders_not_counted_here": 0
  }
 }

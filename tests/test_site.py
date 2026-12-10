@@ -151,3 +151,7 @@ def test_site_has_no_address_of_another_domain():
 def test_javascript_unit_tests():
     r = subprocess.run([NODE, "--test", *sorted(str(p) for p in (SITE / "tests").glob("*.test.js"))], capture_output=True, text=True, cwd=ROOT)
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-2000:]
+
+
+def test_no_year_is_marked_incomplete_on_the_synthetic_data():
+    assert json.loads((SITE / "data" / "by_year.json").read_text(encoding="utf-8"))["possibly_incomplete_years"] == []

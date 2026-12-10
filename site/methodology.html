@@ -57,11 +57,25 @@
   </ul>
 </section>
 
+<section id="m-gallery">
+  <h2 data-i18n="me.g.h">The charts on the home page</h2>
+  <ul>
+    <li data-i18n="me.g.l1"><strong>One valid bid by year</strong> and the <strong>small multiples</strong> by buyer type: lots of awarded tenders with at least one valid bid, by the year the tender was published.</li>
+    <li data-i18n="me.g.l2"><strong>Lots by month and year:</strong> every lot, by the month its tender was published.</li>
+    <li data-i18n="me.g.l3"><strong>Beeswarm:</strong> awarded lots whose winner's price and estimate are known; the dots are an even sample (every n-th lot in a fixed order), the median is over all lots of the row.</li>
+    <li data-i18n="me.g.l4"><strong>Concentration curves:</strong> won lots of the four buyer types with most of them; the share held by the top N suppliers of each type. Masked winners count in the base, never in the top.</li>
+    <li data-i18n="me.g.l5"><strong>Who bids with whom:</strong> the company with most named bids, the ten companies it meets most in the same lots and up to thirty of theirs, as in the explorer's profile.</li>
+    <li data-i18n="me.g.l6"><strong>From tenders to winners:</strong> all tenders, lots and bids; valid bids are neither rejected nor implausible; winning bids are valid first places.</li>
+    <li data-i18n="me.g.l7"><strong>Data and tables:</strong> every chart has its numbers as a CSV file and as a table; the files are in <code>data/gallery.json</code>, built by <code>tenderlens.site_data</code>.</li>
+    <li data-i18n="me.g.l8"><strong>Years:</strong> the generator spreads the tenders evenly over its years, so no year is marked as incomplete; on real data, check the coverage of each year first.</li>
+  </ul>
+</section>
+
 <section id="m-facts">
   <h2 data-i18n="me.f.h">The facts shown for lots, companies and buyers</h2>
   <p data-i18n="me.f.p">Each fact is a yes/no property of one lot. A share is the number of lots with the property divided by the lots counted.</p>
   <ul>
-    <li id="m-one-valid-bid" data-i18n="me.f.one_valid_bid"><strong>One valid bid:</strong> exactly one valid bid is left in the lot, either because only one bid was placed or because all the others were rejected. The home page shows both parts and their sum.</li>
+    <li id="m-one-valid-bid" data-i18n="me.f.one_valid_bid"><strong>One valid bid:</strong> exactly one valid bid is left in the lot, either because only one bid was placed or because all the others were rejected.</li>
     <li id="m-all-but-one-rejected" data-i18n="me.f.all_but_one_rejected"><strong>All but one rejected:</strong> two or more real bids were placed and exactly one was not rejected.</li>
     <li id="m-no-price-drop" data-i18n="me.f.no_price_drop"><strong>One valid bid and almost no price drop:</strong> a lot with one valid bid whose winning price is less than 1% below the estimate. A buyer may set the estimate close to the market price, so this alone says little.</li>
     <li id="m-cheaper-bid-rejected" data-i18n="me.f.cheaper_bid_rejected"><strong>Bid with the best price rejected:</strong> a rejected bid had a better price excluding VAT than the winner and was not above the estimate. The data do not say why; the reason is often formal.</li>

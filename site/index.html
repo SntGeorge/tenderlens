@@ -12,11 +12,8 @@
 <script src="lang-early.js"></script>
 <link rel="preload" href="config.json" as="fetch" crossorigin="anonymous">
 <link rel="preload" href="data/summary.json" as="fetch" crossorigin="anonymous">
-<link rel="preload" href="data/by_year.json" as="fetch" crossorigin="anonymous">
-<link rel="preload" href="data/by_type.json" as="fetch" crossorigin="anonymous">
-<link rel="preload" href="data/implausible.json" as="fetch" crossorigin="anonymous">
-<link rel="preload" href="data/release.json" as="fetch" crossorigin="anonymous">
 <link rel="preload" href="data/indicators.json" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="data/gallery.json" as="fetch" crossorigin="anonymous">
 </head>
 <body>
 <div class="synthetic" role="note" data-i18n="ui.synthetic">All data on this site are synthetic. No real organisations or people.</div>
@@ -39,115 +36,86 @@
   <h1 id="land-h" data-i18n="land.h1">See how <em>competition</em> really works in public tenders</h1>
   <p class="llead" data-i18n="land.lead">An open engine that turns tender, lot and bid records into competition indicators, profiles and patterns, running entirely in your browser.</p>
   <div class="lstats">
-    <div class="lstat"><span class="num" data-t="{summary.counts.lots|int}" data-num="summary.counts.lots" data-f="int">21,364</span><span class="lbl" data-i18n="land.s1">synthetic lots analysed</span></div>
-    <div class="lstat"><span class="num" data-t="{summary.headline.one_valid_bid_pct|pct1}" data-num="summary.headline.one_valid_bid_pct" data-f="pct1">49.5%</span><span class="lbl" data-i18n="land.s2">lots with a single valid bid</span></div>
+    <div class="lstat"><span class="num" data-t="{summary.counts.lots|int}" data-num="summary.counts.lots" data-f="int">22,107</span><span class="lbl" data-i18n="land.s1">synthetic lots analysed</span></div>
+    <div class="lstat"><span class="num" data-t="{summary.headline.one_valid_bid_pct|pct1}" data-num="summary.headline.one_valid_bid_pct" data-f="pct1">50.2%</span><span class="lbl" data-i18n="land.s2">lots with a single valid bid</span></div>
     <div class="lstat"><span class="num" data-t="{summary.median_drop_pct.all|pct1}" data-num="summary.median_drop_pct.all" data-f="pct1">5.2%</span><span class="lbl" data-i18n="land.s3">median price drop of the winner</span></div>
     <div class="lstat"><span class="num" data-t="{indicators.n_patterns|int}" data-num="indicators.n_patterns" data-f="int">12</span><span class="lbl" data-i18n="land.s4">bidding patterns the engine looks for</span></div>
   </div>
-  <p class="cta"><a class="btn p" data-keeplang href="explore.html" data-i18n="land.b1">Explore the data</a> <a class="btn s" data-keeplang href="methodology.html" data-i18n="land.b2">Methodology</a> <a class="more" href="#summary" data-i18n="land.more">Summary below ↓</a></p>
+  <p class="cta"><a class="btn p" data-keeplang href="explore.html" data-i18n="land.b1">Explore the data</a> <a class="btn s" data-keeplang href="methodology.html" data-i18n="land.b2">Methodology</a> <a class="more" href="#gallery" data-i18n="land.more">Charts below ↓</a></p>
   <p class="bgnote" data-i18n="land.bg_note">Click the water to send a ripple.</p>
 </div>
 </section>
-<header id="summary">
-  <p class="kicker" data-i18n="hdr.kicker">tenderlens · synthetic demo</p>
-  <h2 class="h1" data-i18n="hdr.h1">How much competition is there in these e-auctions?</h2>
-  <p class="navlink"><a data-keeplang href="explore.html" data-i18n="nav.explore">Explore the data →</a> · <a data-keeplang href="methodology.html" data-i18n="nav.methodology">How the numbers are made →</a></p>
-  <p class="lead" data-i18n="hdr.lead">A generator made 2,763 invented tenders with lots, bids and live auction steps, shaped like a real procurement system. The tools count how many bids each lot really received. This is a competition indicator, not proof: a lot can have a single bidder for ordinary reasons.</p>
+<main class="paper" id="gallery">
+<header class="paper-head">
+  <p class="kicker" data-i18n="g.kicker">tenderlens · synthetic demo</p>
+  <h2 data-i18n="g.h">Seven ways to draw procurement data</h2>
+  <p class="dek" data-i18n="g.dek">The same invented tenders, lots and bids, shown seven ways. The numbers mean nothing; the forms are the point.</p>
 </header>
-
-<main>
-<section class="hero" aria-labelledby="headline">
-  <div class="big" id="headline"><span data-t="{summary.headline.one_valid_bid_pct|pct1}">49.5%</span></div>
-  <p class="big-text" id="hero-text" data-i18n="hero.text">of lots ended with only <strong>one valid bid</strong>.</p>
-  <p class="split" id="hero-split" data-i18n="hero.split"><strong>37.3%</strong> of all lots had a single bid. Another <strong>12.2%</strong> drew several bids, but all but one were rejected.</p>
-  <p class="few" id="hero-few" hidden></p>
-  <p class="drills" id="hero-drill"></p>
-  <p class="small" id="hero-small" data-i18n="hero.small">Based on 16,853 lots of finished tenders. Synthetic data, generator seed 7.</p>
+<article class="gcard" id="c-line" aria-labelledby="c-line-h">
+  <h3 id="c-line-h" data-i18n="g.line.h">Lots with one valid bid, by year</h3>
+  <div class="viz" id="v-line"></div>
+  <p class="cap" data-i18n="g.line.cap">A line with its label on it: the share of lots of awarded tenders in which only one bid was valid.</p>
+  <p class="src"><span data-i18n="g.src">Synthetic data, seed 7</span></p>
+  <div class="tools"><button type="button" class="tool" data-csv="line" data-i18n="g.csv">Data (CSV)</button> <button type="button" class="tool" data-table="line" aria-expanded="false" aria-controls="t-line" data-i18n="g.table">Table</button></div>
+  <div class="tbl" id="t-line" hidden></div>
+</article>
+<article class="gcard" id="c-season" aria-labelledby="c-season-h">
+  <h3 id="c-season-h" data-i18n="g.season.h">Lots by month and year</h3>
+  <div class="viz" id="v-season"></div>
+  <p class="cap" data-i18n="g.season.cap">A heat map: each cell is a month, the darker the more lots were published in it.</p>
+  <p class="src"><span data-i18n="g.src">Synthetic data, seed 7</span></p>
+  <div class="tools"><button type="button" class="tool" data-csv="season" data-i18n="g.csv">Data (CSV)</button> <button type="button" class="tool" data-table="season" aria-expanded="false" aria-controls="t-season" data-i18n="g.table">Table</button></div>
+  <div class="tbl" id="t-season" hidden></div>
+</article>
+<article class="gcard" id="c-swarm" aria-labelledby="c-swarm-h">
+  <h3 id="c-swarm-h" data-i18n="g.swarm.h">The winner's price below the estimate, by the number of valid bids</h3>
+  <div class="viz" id="v-swarm"></div>
+  <p class="cap" data-i18n="g.swarm.cap">A beeswarm: every dot is one lot (an even sample), the dark line is the median of all lots in the row.</p>
+  <p class="src"><span data-i18n="g.src">Synthetic data, seed 7</span></p>
+  <div class="tools"><button type="button" class="tool" data-csv="swarm" data-i18n="g.csv">Data (CSV)</button> <button type="button" class="tool" data-table="swarm" aria-expanded="false" aria-controls="t-swarm" data-i18n="g.table">Table</button></div>
+  <div class="tbl" id="t-swarm" hidden></div>
+</article>
+<article class="gcard" id="c-conc" aria-labelledby="c-conc-h">
+  <h3 id="c-conc-h" data-i18n="g.conc.h">How much of a buyer type's lots its top suppliers win</h3>
+  <div class="viz" id="v-conc"></div>
+  <p class="cap" data-i18n="g.conc.cap">Concentration curves: the share of won lots that the top 1, 2, … 20 suppliers hold, one line per buyer type.</p>
+  <p class="src"><span data-i18n="g.src">Synthetic data, seed 7</span></p>
+  <div class="tools"><button type="button" class="tool" data-csv="conc" data-i18n="g.csv">Data (CSV)</button> <button type="button" class="tool" data-table="conc" aria-expanded="false" aria-controls="t-conc" data-i18n="g.table">Table</button></div>
+  <div class="tbl" id="t-conc" hidden></div>
+</article>
+<article class="gcard wide" id="c-net" aria-labelledby="c-net-h">
+  <h3 id="c-net-h" data-i18n="g.net.h">Who bids with whom</h3>
+  <div class="viz" id="v-net"></div>
+  <p class="cap" data-i18n="g.net.cap">A network: node — company, line — tenders in which both bid (the thicker, the more). Inner ring named; hover for the others.</p>
+  <p class="src"><span data-i18n="g.src">Synthetic data, seed 7</span></p>
+  <div class="tools"><button type="button" class="tool" data-csv="net" data-i18n="g.csv">Data (CSV)</button> <button type="button" class="tool" data-table="net" aria-expanded="false" aria-controls="t-net" data-i18n="g.table">Table</button></div>
+  <div class="tbl" id="t-net" hidden></div>
+</article>
+<article class="gcard" id="c-small" aria-labelledby="c-small-h">
+  <h3 id="c-small-h" data-i18n="g.small.h">Lots with one valid bid, by year, for each buyer type</h3>
+  <div class="viz" id="v-small"></div>
+  <p class="cap" data-i18n="g.small.cap">Small multiples: eight small charts on one scale, so the shapes can be compared at a glance.</p>
+  <p class="src"><span data-i18n="g.src">Synthetic data, seed 7</span></p>
+  <div class="tools"><button type="button" class="tool" data-csv="small" data-i18n="g.csv">Data (CSV)</button> <button type="button" class="tool" data-table="small" aria-expanded="false" aria-controls="t-small" data-i18n="g.table">Table</button></div>
+  <div class="tbl" id="t-small" hidden></div>
+</article>
+<article class="gcard" id="c-funnel" aria-labelledby="c-funnel-h">
+  <h3 id="c-funnel-h" data-i18n="g.funnel.h">From tenders to winners</h3>
+  <div class="viz" id="v-funnel"></div>
+  <p class="cap" data-i18n="g.funnel.cap">Bars from the first count to the last; each bar counts a different object, so this is not one group narrowing down.</p>
+  <p class="src"><span data-i18n="g.src">Synthetic data, seed 7</span></p>
+  <div class="tools"><button type="button" class="tool" data-csv="funnel" data-i18n="g.csv">Data (CSV)</button> <button type="button" class="tool" data-table="funnel" aria-expanded="false" aria-controls="t-funnel" data-i18n="g.table">Table</button></div>
+  <div class="tbl" id="t-funnel" hidden></div>
+</article>
+<section class="paper-end">
+  <p data-i18n="g.end">The engine behind these charts is open: run it on your own tenders in the same five tables.</p>
+  <p class="endbtns"><a class="btn p" data-keeplang href="explore.html" data-i18n="nav.explore_short">Explore</a> <a class="btn s" data-keeplang href="methodology.html" data-i18n="nav.methodology_short">Methodology</a> <a class="btn s" href="https://github.com/SntGeorge/tenderlens">GitHub</a></p>
 </section>
-
-<section class="filters" id="filters" aria-labelledby="f-h" hidden>
-  <div class="frow ftop">
-    <h2 id="f-h" data-i18n="f.h">Filters</h2>
-    <div class="seg" role="group" id="mode" aria-label="Show">
-      <button type="button" data-mode="share" data-i18n="f.mode_share">Shares</button>
-      <button type="button" data-mode="count" data-i18n="f.mode_count">Number of lots</button>
-    </div>
-    <button type="button" class="reset" id="reset" data-i18n="f.reset">Reset filters</button>
-  </div>
-  <div class="frow"><span class="flabel" data-i18n="f.year">Year</span><div class="chips" id="f-year" role="group" data-i18n-aria="f.year" aria-label="Year"></div></div>
-  <div class="frow"><span class="flabel" data-i18n="f.type">Type of purchase</span><div class="chips" id="f-type" role="group" data-i18n-aria="f.type" aria-label="Type of purchase"></div></div>
-  <p class="small" id="f-selected" aria-live="polite"></p>
-  <p class="small" data-i18n="f.global_note">The company figure in section 4 shows all data and does not follow the filters.</p>
-</section>
-
-<section>
-  <h2 data-i18n="s1.h">1. Over the years</h2>
-  <p data-i18n="s1.p">Share of lots with one valid bid, by the year the tender was published. The line shows the share of their total value, by the lot's estimated price (CU). Years with very few lots are left out (see the method note).</p>
-  <div class="chart" id="chart-year" role="img" data-i18n-aria="s1.aria" aria-label="Bars by year: single bid and all but one rejected; a line for the share of value"></div>
-  <p class="note" id="note-year-incomplete"></p>
-  <p class="note" id="note-year-unfinished"></p>
-  <p class="note" id="note-faded-year"></p>
-  <p class="note" data-i18n="dl.hint">Click a bar to see the lots behind it.</p>
-  <details class="drilltable"><summary data-i18n="dl.table">Numbers as a table, with the lots behind each</summary><div class="tablewrap"><table class="plain" id="dt-year"><thead></thead><tbody></tbody></table></div></details>
-  <p class="flagline" id="flag-cheap" data-i18n="s1.cheap"><strong>Bid with the best price rejected:</strong> 0.9% of lots (146 of 16,853) had a rejected bid with a better price excluding VAT than the winner, and not above the estimate. Base: all lots with a valid bid. Bids are ranked by price excluding VAT, while the estimate is compared with the price including VAT. Often the reason is formal (documents, an obvious typo in the price); the data do not carry it.</p>
-  <p class="drills" id="drill-cheap"></p>
-</section>
-
-<section>
-  <h2 data-i18n="s2.h">2. By type of purchase</h2>
-  <p data-i18n="s2.p">Shares of lots with one valid bid, by type of purchase.</p>
-  <div class="chart chart-type" id="chart-type" role="img" data-i18n-aria="s2.aria" aria-label="Stacked bars by purchase type"></div>
-  <p class="note" id="note-faded-type"></p>
-  <details class="drilltable"><summary data-i18n="dl.table">Numbers as a table, with the lots behind each</summary><div class="tablewrap"><table class="plain" id="dt-type"><thead></thead><tbody></tbody></table></div></details>
-</section>
-
-<section>
-  <h2 data-i18n="s3.h">3. Price and number of participants</h2>
-  <p class="takeaway" id="s3-takeaway" hidden></p>
-  <p data-i18n="s3.p">Each lot has an estimated price. The more firms with a valid bid, the further the winning price falls below it. Each bar is the median across lots.</p>
-  <div class="chart" id="chart-price" role="img" data-i18n-aria="s3.aria" aria-label="Chart: how far the winning price falls below the estimate, by the number of valid bids in the lot"></div>
-  <p class="note axisnote" data-i18n="s3.axis">Median winning price below the estimate (%), by the number of valid bids in the lot. Under each bar: the number of lots in the group.</p>
-  <p class="note" id="note-faded-price"></p>
-  <details class="drilltable"><summary data-i18n="dl.table">Numbers as a table, with the lots behind each</summary><div class="tablewrap"><table class="plain" id="dt-price"><thead></thead><tbody></tbody></table></div></details>
-  <p class="flagline" id="flag-nodrop" data-i18n="s3.nodrop"><strong>Single bid, no price drop:</strong> 71.4% of lots with a single bid (4,489 of 6,289) ended with a winning price less than 1% below the estimate. Base: lots with a single bid. A buyer may set the estimate close to the market price, so this alone says little.</p>
-  <p class="drills" id="drill-nodrop"></p>
-</section>
-
-<section>
-  <h2 data-i18n="s4.h">4. Implausible bids</h2>
-  <p data-i18n="s4.p">Some bids are far above the estimate: ten times or more. They are almost always rejected (<span>95.2%</span> of them) and look like typing errors or placeholder bids. We call them <strong>implausible bids</strong> and do not count them as participants. Whatever their cause, they are worth knowing about, because they change who appears to compete.</p>
-  <div class="stats">
-    <div class="stat"><div class="n" id="impl-n" data-i18n="s4.stat1.n">46.8%</div><p id="impl-t" data-i18n="s4.stat1.t">of lots with bids in finished tenders have at least one implausible bid (8,646 of 18,466).</p><p class="drills" id="impl-drill"></p></div>
-    <div class="stat"><div class="n" data-i18n="s4.stat2.n">24</div><p data-i18n="s4.stat2.t">companies place half of all implausible bids; 45 companies place 90% of them (of 51 companies that placed any).</p></div>
-  </div>
-  <h3 class="charth" data-i18n="s4.chart_h">Share of lots with an implausible bid, by year</h3>
-  <div class="chart" id="chart-impl" role="img" data-i18n-aria="s4.aria" aria-label="Bars by year: share of lots with an implausible bid"></div>
-  <p class="note" id="note-impl-unfinished"></p>
-  <p class="note" id="note-faded-impl"></p>
-  <details class="drilltable"><summary data-i18n="dl.table">Numbers as a table, with the lots behind each</summary><div class="tablewrap"><table class="plain" id="dt-impl"><thead></thead><tbody></tbody></table></div></details>
-  <p class="note" id="impl-open"></p>
-  <p class="note" data-i18n="s4.note">Concentration counts companies only; bids by masked bidders (private persons, sole traders) are not profiled. A single implausible bid says nothing about a firm. The pattern across many buyers is what is worth a look.</p>
-</section>
-
-<section>
-  <h2 data-i18n="m.h">Method</h2>
-  <ul>
-    <li data-i18n="m.l1"><strong>Source:</strong> synthetic tables made by the generator <code>tenderlens.synth</code> of the repository (shapes from rounded, shifted parameters; every name and amount invented), in the canonical schema of <code>docs/data-model.md</code>.</li><li data-i18n="m.l2"><strong>Population:</strong> lots of finished ("awarded") tenders that have at least one valid bid. Tenders still in evaluation, not yet held or failed are left out of the shares.</li><li data-i18n="m.l3"><strong>Valid bid:</strong> a bid that was not rejected after the auction. A bid at least ten times the estimate is treated as an implausible bid and does not count as a participant.</li><li data-i18n="m.l4"><strong>Years:</strong> by publication date of the tender. Years with fewer than 200 lots are not drawn in the year charts, because their shares jump around. In the filter they are muted, and a selection below that size shows its main figure muted, with "little data".</li><li data-i18n="m.l5"><strong>Privacy:</strong> this page has aggregates only; names are in the explorer, where private persons and sole traders are masked.</li><li data-i18n="m.l8"><strong>Estimated value:</strong> the lot's estimated price, in CU (an invented currency unit): the planned price, not what was paid.</li><li data-i18n="m.l6"><strong>Data:</strong> <a href="data/">Machine-readable data of this page</a>.</li>
-  </ul>
-</section>
-
-<section>
-  <h2 data-i18n="d.h">Get the data</h2>
-  <p data-i18n="d.p1" data-i18n-soon="d.p1_soon">The code that builds every number on this page, the generator and the schema are in the <a href="https://github.com/SntGeorge/tenderlens">repository</a> (code: MIT; synthetic data: CC0). Run it on your own data in the same schema.</p>
-  <p><a data-keeplang href="explore.html" data-i18n="nav.explore_long">Browse every tender, lot and bid →</a></p>
-</section>
+<footer class="paper-foot"><p data-i18n="ft.p">Page built December 10, 2026 from synthetic data. Competition indicators only; nothing here describes a real company or buyer.</p><p data-i18n="ft.author" data-public-only hidden></p></footer>
 </main>
-
-<footer><p data-i18n="ft.release" data-i18n-soon="ft.release_soon" id="release-date">Synthetic demo data (CC0).</p><p data-i18n="ft.p">Page built December 10, 2026 from synthetic data. Competition indicators only; nothing here describes a real company or buyer.</p><p data-i18n="ft.author" data-public-only hidden></p></footer>
 <script src="common.js" defer></script>
-<script src="cube.js" defer></script>
-<script src="investigate.js" defer></script>
-<script src="app.js" defer></script>
+<script src="netlayout.js" defer></script>
+<script src="gallery.js" defer></script>
 <script src="landing.js" defer></script>
 <script src="bg.js" defer></script>
 </body>

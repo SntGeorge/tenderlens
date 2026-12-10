@@ -25,6 +25,8 @@ Size: the three files together stay below MAX_TOTAL_BYTES and none is above MAX_
 """
 from __future__ import annotations
 
+import json
+
 import sys
 from pathlib import Path
 
@@ -113,7 +115,73 @@ def build(data_dir: str | Path, out_dir: str | Path = "site/data/explore", *, co
         ent = entities.write_tables(con, out, cfg, pairs_path)
     finally:
         con.close()
+    write_network(out)
     return {"rows": {**counts, **ent["rows"]}, "bytes": {f: (out / f).stat().st_size for f in FILES + ENTITY_FILES}}
+
+
+NETWORK_FILE = "network.json"   # the home page's "who bids with whom" example: the organisation with most bids and its two rings
+NET_RING1, NET_RING2 = 10, 30   # as in site/explore-sql.js (orgNetwork)
+
+
+def _shown_pairs(center: str, rows: list) -> list:
+    """The pairs between the companies the page draws: the first ring, then the second dealt out in turns (as ``networkLayout`` in
+    site/investigate.js does), so the file carries no pair the picture leaves out."""
+    ring1, seen = [], {center}
+    for a, b, *_ in rows:
+        o = b if a == center else a if b == center else None
+        if o and o not in ring1 and len(ring1) < NET_RING1:
+            ring1.append(o)
+    seen |= set(ring1)
+    cand = {k: [] for k in ring1}
+    for a, b, *_ in rows:
+        for x, y in ((a, b), (b, a)):
+            if x in cand and y not in seen and y not in cand[x]:
+                cand[x].append(y)
+    shown, n2, more = set(seen), 0, True
+    while more and n2 < NET_RING2:
+        more = False
+        for k in ring1:
+            while cand[k] and n2 < NET_RING2:
+                c = cand[k].pop(0)
+                if c not in shown:
+                    shown.add(c); n2 += 1; more = True
+                    break
+    return [r for r in rows if r[0] in shown and r[1] in shown]
+
+
+def write_network(out_dir: str | Path) -> dict:
+    """``network.json`` next to the explorer files: the pairs around the organisation with the most named bids, with the same query as the explorer's
+    profile (named bids only: masked participants, implausible bids and test entries are never nodes). Names come from ``orgs.parquet``, which the
+    privacy checks of the explorer files cover."""
+    out = Path(out_dir)
+    q = lambda f: "read_parquet('" + str(out / f).replace("'", "''") + "')"
+    con = duckdb.connect()
+    try:
+        real = f"SELECT tid, lot_no, org_key AS k, place FROM {q('bids.parquet')} WHERE org_key IS NOT NULL AND NOT coalesce(implausible, FALSE) AND NOT coalesce(test_entry, FALSE)"
+        top = con.execute(f"SELECT k, count(*) AS n FROM ({real}) GROUP BY 1 ORDER BY n DESC, k LIMIT 1").fetchone()
+        if top is None:
+            data = {"center": None, "pairs": []}
+        else:
+            key = top[0]
+            rows = con.execute(f"""WITH r AS ({real}),
+                c AS (SELECT DISTINCT tid, lot_no FROM r WHERE k = $key),
+                n1 AS (SELECT r.k FROM r JOIN c USING (tid, lot_no) WHERE r.k <> $key GROUP BY r.k ORDER BY count(DISTINCT r.tid) DESC, r.k LIMIT {NET_RING1}),
+                fl AS (SELECT DISTINCT tid, lot_no FROM r WHERE k IN (SELECT k FROM n1)),
+                rr AS (SELECT r.* FROM r JOIN fl USING (tid, lot_no)),
+                p AS (SELECT a.k AS a, b.k AS b, count(DISTINCT a.tid) AS n_tenders, count(*) AS n_lots, count(*) FILTER (WHERE a.place < b.place) AS a_ahead,
+                             count(*) FILTER (WHERE b.place < a.place) AS b_ahead FROM rr a JOIN rr b ON a.tid = b.tid AND a.lot_no = b.lot_no AND a.k < b.k
+                      WHERE a.k IN (SELECT k FROM n1) OR b.k IN (SELECT k FROM n1) GROUP BY 1, 2)
+                SELECT p.a, p.b, p.n_tenders, p.n_lots, p.a_ahead, p.b_ahead, oa.name, ob.name FROM p
+                JOIN {q('orgs.parquet')} oa ON oa.org_key = p.a JOIN {q('orgs.parquet')} ob ON ob.org_key = p.b
+                ORDER BY (p.a = $key OR p.b = $key) DESC, p.n_tenders DESC, p.a, p.b LIMIT 400""", {"key": key}).fetchall()
+            rows = _shown_pairs(key, rows)
+            name = con.execute(f"SELECT name FROM {q('orgs.parquet')} WHERE org_key = ?", [key]).fetchone()
+            data = {"center": key, "center_name": name[0] if name else None, "ring1": NET_RING1, "ring2": NET_RING2,
+                    "pairs": [{"a": a, "b": b, "n_tenders": nt, "n_lots": nl, "a_ahead": aa, "b_ahead": ba, "na": na, "nb": nb} for a, b, nt, nl, aa, ba, na, nb in rows]}
+    finally:
+        con.close()
+    (out / NETWORK_FILE).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    return data
 
 
 def check(explore_dir: str | Path, markers_path: str | Path | None = privacy.DEFAULT_PATH) -> list[str]:

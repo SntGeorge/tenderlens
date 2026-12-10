@@ -134,3 +134,19 @@ def test_other_seeds_still_plant_findable_cases(tmp_path, seed):
     generate(d, seed=seed)
     patterns.run(d, tmp_path / "out", perms=5)
     assert all(r["found"] == r["planted"] for r in truth.check(d, tmp_path / "out").values())
+
+
+def test_every_year_is_covered_evenly(synthetic):
+    """The generator spreads the tenders over its years: no year looks like a gap of collection (the site would mark it as incomplete)."""
+    import duckdb
+
+    n = [k for _, k in duckdb.connect().execute(f"SELECT year(publish_time), count(*) FROM read_parquet('{synthetic / 'tenders.parquet'}') GROUP BY 1").fetchall()]
+    assert len(n) == 8 and min(n) >= 0.75 * max(n)
+
+
+def test_implausible_bids_sit_in_a_minority_of_lots(synthetic):
+    import duckdb
+
+    share = duckdb.connect().execute(f"""SELECT avg((ni > 0)::INT) FROM (SELECT tid, lot_no, count(*) FILTER (WHERE estimated_price > 0 AND last_price >= 10 * estimated_price) AS ni
+                                         FROM read_parquet('{synthetic / 'bids.parquet'}') GROUP BY 1, 2)""").fetchone()[0]
+    assert 0.1 < share < 0.45

@@ -32,20 +32,17 @@ def test_no_dangerous_dom_sinks_in_the_scripts():
     for js in sorted(SITE.glob("*.js")):
         text = js.read_text(encoding="utf-8")
         assert not bad.search(text), js.name
-        if js.name in ("explore.js", "explore-sql.js", "investigate.js", "cube.js"):   # everything from the Parquet files: text only
+        if js.name in ("explore.js", "explore-sql.js", "investigate.js", "gallery.js", "netlayout.js"):   # everything from the Parquet files: text only
             assert "innerHTML" not in text, js.name
-    for js in ("common.js", "app.js"):   # the only innerHTML users: our own i18n templates, through th() (values escaped)
+    for js in ("common.js",):   # the only innerHTML users: our own i18n templates, through th() (values escaped)
         for m in re.finditer(r"innerHTML\s*=\s*(.+)", (SITE / js).read_text(encoding="utf-8")):
             assert re.match(r"(?:[\w.]+\s*\?\s*)?(?:A\.)?th\(", m.group(1)), f"{js}: innerHTML takes something other than th(): {m.group(1)[:60]}"
 
 
-def test_chart_tooltips_escape_what_comes_from_data():
-    text = (SITE / "app.js").read_text(encoding="utf-8")
-    formatters = re.findall(r"o\.tooltip\.formatter = function[\s\S]*?\n    \};", text)
-    assert len(formatters) == 3
-    for f in formatters:
-        assert not re.search(r"(?<![\w.])t\(\"", f), "a tooltip uses t() (no escaping) instead of A.th()"
-        assert "A.esc(" in f
+def test_gallery_writes_text_only():
+    text = (SITE / "gallery.js").read_text(encoding="utf-8")
+    assert "innerHTML" not in text and "insertAdjacent" not in text
+    assert "textContent" in text   # tooltips, labels and table cells are text nodes
 
 
 @needs_node

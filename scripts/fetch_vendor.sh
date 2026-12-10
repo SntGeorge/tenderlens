@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fetch the third-party files the site serves from its own domain into site/vendor/ (git-ignored except the module), from the npm registry,
-# each checked against a pinned SHA-384 hash: the DuckDB-WASM engine (wasm + worker) of the explorer and Apache ECharts of the summary charts.
+# each checked against a pinned SHA-384 hash: the DuckDB-WASM engine (wasm + worker) of the explorer (the home page's charts are plain SVG and need nothing).
 # A file with another hash is refused and nothing is written for it. The pages workflow runs this before the build.
 # Usage: scripts/fetch_vendor.sh [out dir, default site/vendor]
 set -euo pipefail
@@ -29,4 +29,3 @@ fetch() {
 }
 fetch @duckdb/duckdb-wasm@1.28.0 dist/duckdb-eh.wasm duckdb-eh.wasm "sha384-X+z3uPDAPgNRg46jE81hoYcFpqIldlaUZDbfXldV3vYqL/cNDokT3bLYHRyJKnb+"
 fetch @duckdb/duckdb-wasm@1.28.0 dist/duckdb-browser-eh.worker.js duckdb-browser-eh.worker.js "sha384-C3TwR86mkPkyV/7hsKtVRUaTIevJNToxQz9GI4YomfKCD3SjBdQLRJUH4uyka/1V"
-fetch echarts@5.5.1 dist/echarts.min.js echarts-5.5.1.min.js "sha384-Mx5lkUEQPM1pOJCwFtUICyX45KNojXbkWdYhkKUKsbv391mavbfoAmONbzkgYPzR"
