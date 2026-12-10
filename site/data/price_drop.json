@@ -10,50 +10,50 @@
   "50+"
  ],
  "single_bid": {
-  "lots": 6629,
-  "lots_above_estimate_not_drawn": 1909,
+  "lots": 6613,
+  "lots_above_estimate_not_drawn": 1863,
   "counts": [
-   2533,
-   805,
-   437,
-   945,
+   2397,
+   870,
+   429,
+   1054,
    0,
    0,
    0
   ],
   "pct": [
-   38.21,
-   12.14,
-   6.59,
-   14.26,
+   36.25,
+   13.16,
+   6.49,
+   15.94,
    0.0,
    0.0,
    0.0
   ],
-  "median_drop_pct": 0.04
+  "median_drop_pct": 0.12
  },
  "competitive": {
-  "lots": 9344,
-  "lots_above_estimate_not_drawn": 718,
+  "lots": 9219,
+  "lots_above_estimate_not_drawn": 655,
   "counts": [
-   349,
-   847,
-   911,
-   1461,
-   1277,
-   2219,
-   1562
+   350,
+   906,
+   929,
+   1414,
+   1322,
+   2232,
+   1411
   ],
   "pct": [
-   3.74,
-   9.06,
-   9.75,
-   15.64,
-   13.67,
-   23.75,
-   16.72
+   3.8,
+   9.83,
+   10.08,
+   15.34,
+   14.34,
+   24.21,
+   15.31
   ],
-  "median_drop_pct": 22.7
+  "median_drop_pct": 22.52
  },
  "definition": {
   "single_bid": "exactly one real valid bid",

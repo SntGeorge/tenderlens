@@ -66,7 +66,7 @@ def test_committed_pattern_counts_come_from_the_generator(patterns_run):
 
 def test_site_folder_has_nothing_private():
     assert published.problems(SITE) == []
-    assert site_data.check(SITE / "data") == [] or not (SITE / "data" / "cube.json").exists()
+    assert site_data.check(SITE / "data") == []
 
 
 # Words that would tie the public repository to a country, a source or a person. They are kept as hashes (sha256, first 16 hex digits) so that

@@ -6,38 +6,37 @@
  "n_patterns": 12,
  "items": {
   "P1": {
-   "hits": 31,
-   "entities": 31,
-   "evidence_lots": 314,
+   "hits": 33,
+   "entities": 33,
+   "evidence_lots": 310,
    "breakdowns": true,
    "by_year": {
-    "2019": 32,
-    "2020": 56,
-    "2021": 46,
-    "2022": 56,
-    "2023": 39,
-    "2024": 32,
-    "2025": 25,
-    "2026": 28
+    "2019": 49,
+    "2020": 52,
+    "2021": 32,
+    "2022": 46,
+    "2023": 35,
+    "2024": 35,
+    "2025": 39,
+    "2026": 22
    },
    "by_type": {
-    "Goods": 275,
-    "Services": 35,
-    "Works": 4
+    "Goods": 251,
+    "Services": 56,
+    "Works": 3
    },
    "by_group": {
-    "agency": 33,
-    "hospital": 233,
-    "ministry": 4,
-    "municipality": 6,
-    "other": 6,
-    "university": 1,
-    "utility": 31
+    "agency": 56,
+    "hospital": 228,
+    "ministry": 3,
+    "municipality": 18,
+    "other": 2,
+    "utility": 3
    },
    "chance": {
-    "expected": 1.2,
+    "expected": 1.0,
     "low": 0,
-    "high": 4,
+    "high": 3,
     "runs": 100,
     "distinguishable": true
    },
@@ -55,18 +54,18 @@
    "chance": {
     "expected": 0.0,
     "low": 0,
-    "high": 1,
+    "high": 0,
     "runs": 100,
-    "distinguishable": false
+    "distinguishable": true
    },
    "t": {
     "companies": 3
    }
   },
   "P3": {
-   "hits": 8,
-   "entities": 14,
-   "evidence_lots": 77,
+   "hits": 7,
+   "entities": 12,
+   "evidence_lots": 74,
    "breakdowns": false,
    "t": {
     "lots": 8,
@@ -75,9 +74,9 @@
    }
   },
   "P4": {
-   "hits": 6,
-   "entities": 6,
-   "evidence_lots": 20,
+   "hits": 5,
+   "entities": 5,
+   "evidence_lots": 22,
    "breakdowns": false,
    "t": {
     "lots": 3,
@@ -86,9 +85,9 @@
    }
   },
   "P5": {
-   "hits": 2,
-   "entities": 4,
-   "evidence_lots": 13,
+   "hits": 5,
+   "entities": 10,
+   "evidence_lots": 29,
    "breakdowns": false,
    "t": {
     "lots": 5,
@@ -134,14 +133,14 @@
   "P9": {
    "hits": 1,
    "entities": 2,
-   "evidence_lots": 8,
+   "evidence_lots": 6,
    "breakdowns": false,
    "chance": {
-    "expected": 0.0,
+    "expected": 0.2,
     "low": 0,
-    "high": 0,
+    "high": 1,
     "runs": 100,
-    "distinguishable": true
+    "distinguishable": false
    },
    "t": {
     "cv_pct": 2.0,
@@ -172,9 +171,9 @@
    }
   },
   "P12": {
-   "hits": 2,
-   "entities": 2,
-   "evidence_lots": 83,
+   "hits": 1,
+   "entities": 1,
+   "evidence_lots": 11,
    "breakdowns": false,
    "all_before_year": 2022,
    "t": {

@@ -2,12 +2,12 @@
  "seed": 7,
  "planted": 12,
  "found": 12,
- "other_hits": 49,
+ "other_hits": 51,
  "items": {
   "P1": {
    "planted": 1,
    "found": 1,
-   "other_hits": 30
+   "other_hits": 32
   },
   "P2": {
    "planted": 1,
@@ -17,17 +17,17 @@
   "P3": {
    "planted": 1,
    "found": 1,
-   "other_hits": 7
+   "other_hits": 6
   },
   "P4": {
    "planted": 1,
    "found": 1,
-   "other_hits": 5
+   "other_hits": 4
   },
   "P5": {
    "planted": 1,
    "found": 1,
-   "other_hits": 1
+   "other_hits": 4
   },
   "P6": {
    "planted": 1,
@@ -62,7 +62,7 @@
   "P12": {
    "planted": 1,
    "found": 1,
-   "other_hits": 1
+   "other_hits": 0
   }
  }
 }

@@ -11,9 +11,9 @@
 <body>
 <header><p class="kicker">tenderlens · synthetic demo</p><h1>Machine-readable data of the pages</h1></header>
 <main>
-  <p>The JSON files below are aggregates only: no buyer or supplier names. All data are synthetic. A flag is a risk indicator, not proof. <a href="../">Back to the page</a>.</p>
+  <p>The JSON files below are aggregates only: no buyer or supplier names. All data are synthetic. A flag is a competition indicator, not proof. <a href="../">Back to the page</a>.</p>
   <ul>
-    <li><a href="cube.json">cube.json</a>: lot counts by year and purchase type: outcome, price-drop and implausible-bid counts, and histograms of the winning price below the estimate (the filters of the page add them up)</li>
+    <li><a href="gallery.json">gallery.json</a>: the numbers of the home page's charts (one valid bid by year, lots by month, a sample of price drops, concentration by buyer type, small multiples, counts from tenders to winners)</li>
     <li><a href="summary.json">summary.json</a>: headline numbers</li>
     <li><a href="by_year.json">by_year.json</a>, <a href="by_type.json">by_type.json</a>: shares by year and by purchase type</li>
     <li><a href="price_by_bidders.json">price_by_bidders.json</a>: winning price below the estimate by number of valid bids (1, 2, 3, 4, 5+): median and quartiles</li>
@@ -22,7 +22,7 @@
     <li><a href="release.json">release.json</a>: data release (none for the demo)</li>
     <li><a href="schema.json">schema.json</a>: description of every field of the three explorer tables, their relations and the masks; the types come from the Parquet files themselves</li>
   </ul>
-  <p>The table explorer reads three Parquet files from <code>explore/</code> (<code>tenders.parquet</code>, <code>lots.parquet</code>, <code>bids.parquet</code>). They are row-level facts of the synthetic data, so they contain (invented) buyer and participant names. Private persons and sole traders are masked: their name is replaced by the mask text and they have no key; a participant whose name shows no legal form is masked too. The canonical schema is <code>docs/data-model.md</code> in the repository.</p>
+  <p>The table explorer reads three Parquet files from <code>explore/</code> (<code>tenders.parquet</code>, <code>lots.parquet</code>, <code>bids.parquet</code>). The home page's network comes from <code>explore/network.json</code>, built with them. They are row-level facts of the synthetic data, so they contain (invented) buyer and participant names. Private persons and sole traders are masked: their name is replaced by the mask text and they have no key; a participant whose name shows no legal form is masked too. The canonical schema is <code>docs/data-model.md</code> in the repository.</p>
 </main>
 </body>
 </html>

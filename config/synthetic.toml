@@ -13,10 +13,10 @@ relaunch_share_of_codes = 0.015
 short_window_share_all = 0.1
 
 [tenders.status_share]
-evaluation = 0.0052
 failed = 0.26
 canceled = 0.0186
 awarded = 0.68
+evaluation = 0.0052
 
 [tenders.type_share]
 services = 0.14
@@ -52,17 +52,17 @@ other = 0.075
 round_share = 0.8
 
 [estimates.log_mean]
-hospital = 4.9
 agency = 6.6
 utility = 5.0
+hospital = 4.9
 municipality = 5.5
 other = 6.6
 all = 6.2
 
 [estimates.log_sd]
-hospital = 1.7
 agency = 2.1
 utility = 2.1
+hospital = 1.7
 municipality = 2.1
 other = 1.8
 all = 2.3
@@ -120,11 +120,11 @@ power_exponent = 2.4
 per_1000_bids = 3.5
 
 [suppliers.top10_share_by_type]
-hospital = 0.5
 agency = 0.31
 utility = 0.255
 municipality = 0.224
 other = 0.345
+hospital = 0.5
 
 [live]
 lots_with_log_share = 0.46

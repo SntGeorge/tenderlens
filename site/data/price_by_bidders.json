@@ -4,43 +4,43 @@
  "groups": [
   {
    "valid_bids": "1",
-   "lots": 8318,
-   "lots_with_known_drop": 8283,
-   "median_drop_pct": 0.04,
-   "p25_drop_pct": -0.08,
-   "p75_drop_pct": 1.5
+   "lots": 8350,
+   "lots_with_known_drop": 8315,
+   "median_drop_pct": 0.1,
+   "p25_drop_pct": -0.07,
+   "p75_drop_pct": 2.58
   },
   {
    "valid_bids": "2",
-   "lots": 4436,
-   "lots_with_known_drop": 4398,
-   "median_drop_pct": 10.62,
-   "p25_drop_pct": 1.65,
-   "p75_drop_pct": 24.49
+   "lots": 4445,
+   "lots_with_known_drop": 4399,
+   "median_drop_pct": 10.75,
+   "p25_drop_pct": 1.71,
+   "p75_drop_pct": 24.59
   },
   {
    "valid_bids": "3",
-   "lots": 2461,
-   "lots_with_known_drop": 2439,
-   "median_drop_pct": 28.4,
-   "p25_drop_pct": 13.74,
-   "p75_drop_pct": 46.74
+   "lots": 2452,
+   "lots_with_known_drop": 2433,
+   "median_drop_pct": 27.88,
+   "p25_drop_pct": 14.09,
+   "p75_drop_pct": 46.68
   },
   {
    "valid_bids": "4",
-   "lots": 1199,
-   "lots_with_known_drop": 1185,
-   "median_drop_pct": 37.45,
-   "p25_drop_pct": 22.95,
-   "p75_drop_pct": 54.4
+   "lots": 1136,
+   "lots_with_known_drop": 1125,
+   "median_drop_pct": 36.09,
+   "p25_drop_pct": 22.32,
+   "p75_drop_pct": 51.88
   },
   {
    "valid_bids": "5+",
-   "lots": 1343,
-   "lots_with_known_drop": 1322,
-   "median_drop_pct": 48.96,
-   "p25_drop_pct": 32.24,
-   "p75_drop_pct": 66.63
+   "lots": 1279,
+   "lots_with_known_drop": 1262,
+   "median_drop_pct": 46.58,
+   "p25_drop_pct": 32.22,
+   "p75_drop_pct": 63.09
   }
  ]
 }

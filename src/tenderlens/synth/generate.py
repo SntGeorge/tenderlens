@@ -52,7 +52,8 @@ BUYER_NAMES = {
     "ministry": "Ministry of Example Affairs {n}", "agency": "Agency of Example Affairs {n}", "municipality": "Municipality {n}",
     "hospital": "Hospital {n}", "school": "School {n}", "university": "University {n}", "utility": "Utility Company {n}", "other": "Public Body {n}",
 }
-DEFAULT_TYPE_SHARE = 0.03       # a buyer type whose share the parameter file leaves out (too few objects in the source) gets this share
+DEFAULT_TYPE_SHARE = 0.03       # a buyer type whose share the parameter file leaves out (too few objects in the source) gets this share of buyers
+MIN_TYPE_TENDER_SHARE = 0.05    # and every buyer type gets at least this share of the tenders, so each one has enough lots in most years
 # CPV divisions (an EU classification) and a few invented item names for each
 DIVISIONS = {
     "03": ("Seeds and seedlings", "Fresh vegetables"), "09": ("Diesel fuel", "Petrol", "Heating oil"), "15": ("Dairy products", "Bread", "Canned food"),
@@ -211,6 +212,17 @@ class Generator:
         a = float(self.p["buyers"]["zipf_exponent"]) / 2
         self.buyer_w = [1 / (i + 5) ** a for i in range(len(ids))]
         self.buyer_ids = ids
+        # a small type (few buyers, a type left out of the parameter file) could end up with a handful of tenders a year: its buyers' weights
+        # are raised so that the type gets at least MIN_TYPE_TENDER_SHARE of all tenders; the order of the buyers within a type stays
+        tot = sum(self.buyer_w)
+        for ty in TYPES:
+            idx = [i for i, b in enumerate(ids) if self.buyers[b]["type"] == ty]
+            got = sum(self.buyer_w[i] for i in idx) / tot
+            if idx and got < MIN_TYPE_TENDER_SHARE:
+                f = MIN_TYPE_TENDER_SHARE * (1 - got) / (got * (1 - MIN_TYPE_TENDER_SHARE))
+                for i in idx:
+                    self.buyer_w[i] *= f
+                tot = sum(self.buyer_w)
 
     def new_buyer(self, ty: str) -> str:
         bid = f"B{len(self.buyers) + 1:04d}"

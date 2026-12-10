@@ -1,8 +1,7 @@
 # generated data: the generator makes it again from the seed
 /data/
 /reports/
-# build products of the pages workflow (site/data/*.json except these two are committed: the pages render their numbers from them)
-site/data/cube.json
+# build products of the pages workflow (site/data/*.json are committed: the pages render their numbers from them)
 site/data/explore/
 # named pattern hits, the composite view and co-bidding pairs: private outputs, never in git
 *pattern_hits*

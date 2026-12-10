@@ -3,7 +3,6 @@
     python -m tenderlens.site_data <data dir> [<out dir>]       # default out dir: site/data
     python -m tenderlens.site_data --check <site data dir>              # fails if a file is missing or a key could carry a name
 
-``cube.json`` (build product, git-ignored) is what the home page filters and re-adds.
 Reads the canonical Parquet tables (``docs/data-model.md``) through DuckDB and re-uses the lot-level tables of ``tenderlens.flags_sql``,
 so every number is the one of ``reports/flags_summary.*``. Shares are computed from integer counts (the counts are in the files too).
 Population of all shares: lots of awarded tenders with at least one valid (not rejected, not implausible) bid. A flag is a competition indicator, not proof.
@@ -23,10 +22,6 @@ DROP_EDGES = (0, 1, 5, 10, 20, 30, 50)   # winner's price drop below the estimat
 DROP_BINS = ("0-1", "1-5", "5-10", "10-20", "20-30", "30-50", "50+")   # ids; the page writes the labels
 MIN_TENDERS_PER_YEAR = 50        # implausible-bid shares by year: smaller years are not shown
 INCOMPLETE_RATIO = 0.6           # a year with fewer than 60% of the next year's tenders is marked "may be incomplete"
-CUBE_FILE = "cube.json"          # counts by year x purchase type (x number of valid bids for the price chart): the page's filters add them up (``_cube``)
-CUBE_MAX_BYTES = 400_000
-PRICE_EDGES = [round(i / 10, 1) for i in range(10)] + list(range(1, 101))   # price chart: bin edges of the drop below the estimate, percent (tenths up to 1, then whole points)
-PRICE_BINS = len(PRICE_EDGES) - 1   # 109 bins; two more counts come first: "above the estimate" and "exactly at it"
 PRICE_GROUPS = ("1", "2", "3", "4", "5+")   # lots by the number of valid bids
 FILES = ("summary.json", "by_year.json", "by_type.json", "price_drop.json", "price_by_bidders.json", "implausible.json", "gallery.json")
 RELEASE_FILE = "release.json"   # where the data tables are published; the demo has no release
@@ -119,14 +114,8 @@ def _implausible(con, cfg) -> dict:
                               "bids_by_masked_bidders_not_counted_here": nie}}
 
 
-def price_bin_sql(col: str) -> str:
-    """SQL for the index of the histogram count a drop belongs to: 0 above the estimate, 1 exactly at it, then one per bin of ``PRICE_EDGES``."""
-    return (f"CASE WHEN {col} < 0 THEN 0 WHEN {col} = 0 THEN 1 WHEN {col} < 1 THEN 2 + CAST(floor({col} * 10) AS INTEGER) "
-            f"ELSE 11 + least(CAST(floor({col}) AS INTEGER), {PRICE_BINS - 10}) END")
-
-
 def _price_by_bidders(con) -> dict:
-    """Winner's price drop below the estimate by the number of valid bids (exact quantiles; the page re-adds histograms from the cube)."""
+    """Winner's price drop below the estimate by the number of valid bids (exact quantiles)."""
     rows = con.execute("""SELECT least(n_valid, 5) AS k, count(*), count(*) FILTER (WHERE has_drop), median(drop_pct), quantile_cont(drop_pct, 0.25), quantile_cont(drop_pct, 0.75)
                           FROM pop GROUP BY 1 ORDER BY 1""").fetchall()
     r2 = lambda v: None if v is None else round(v, 2)
@@ -134,52 +123,6 @@ def _price_by_bidders(con) -> dict:
             "drop_pct": "(estimate - winning price) / estimate, in percent; negative when the winning price is above the estimate",
             "groups": [{"valid_bids": PRICE_GROUPS[k - 1], "lots": n, "lots_with_known_drop": nd, "median_drop_pct": r2(med), "p25_drop_pct": r2(q1), "p75_drop_pct": r2(q3)}
                        for k, n, nd, med, q1, q3 in rows]}
-
-
-def _cube(con) -> dict:
-    """Counts the page can filter and re-add, aggregates only. Rows are integer lists indexing ``dims`` (smaller than objects).
-    Axes: year of publication, purchase type. (CPV is not an axis: the explorer filters by CPV.)
-
-    - ``lots``:  [year, type, one_bid, all_but_one_rejected, two_or_more_valid, one_bid_no_drop, cheaper_rejected, value_one_bid, value_all_but_one_rejected, value_two_or_more]
-                 population ``pop`` (as every share on the site); the three values are the sums of the lots' estimated prices in the main currency (``lot_est``)
-    - ``price``: [year, type, valid_bids (0..4 = 1, 2, 3, 4, 5+), above_estimate, exactly_at_estimate, 109 counts for the bins of the price drop (``price_edges``: tenths up to 1%, then whole points)]
-                 lots of ``pop`` with a known drop; quantiles are read from these histograms (the error stays inside one bin)
-    - ``impl``:  [year, type, lots_with_bids, lots_with_an_implausible_bid, lots_with_one_that_was_not_rejected]: lots of awarded tenders with at least one bid of any kind
-    """
-    cur = con.execute("SELECT currency FROM lots WHERE currency IS NOT NULL GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 1").fetchone()
-    cur = (cur[0] if cur else "").replace("'", "")
-    con.execute(f"""CREATE TEMP TABLE lot_est AS SELECT tid, lot_no, estimated_price AS est FROM lots
-                    WHERE estimated_price IS NOT NULL AND currency IS NOT DISTINCT FROM '{cur}'""")
-    con.execute("""CREATE TEMP TABLE cpop AS SELECT p.*, e.est FROM pop p LEFT JOIN lot_est e USING (tid, lot_no) WHERE p.yr IS NOT NULL AND p.ptype IS NOT NULL""")
-    years = sorted(y for (y,) in con.execute("SELECT DISTINCT yr FROM cpop").fetchall())
-    types = sorted(t for (t,) in con.execute("SELECT DISTINCT ptype FROM cpop").fetchall())
-    yi, ti = ({v: i for i, v in enumerate(x)} for x in (years, types))
-    val = lambda cond: f"CAST(coalesce(round(sum(est) FILTER (WHERE {cond})), 0) AS BIGINT)"
-    lots = [[yi[y], ti[t], *rest] for y, t, *rest in con.execute(f"""
-        SELECT yr, ptype, count(*) FILTER (WHERE single), count(*) FILTER (WHERE elim), count(*) FILTER (WHERE n_valid >= 2),
-               count(*) FILTER (WHERE sbnd), count(*) FILTER (WHERE n_cheap > 0), {val('single')}, {val('elim')}, {val('n_valid >= 2')}
-        FROM cpop GROUP BY ALL ORDER BY ALL""").fetchall()]
-    price_rows: dict[tuple, list[int]] = {}
-    for y, t, k, b, n in con.execute(f"""
-            SELECT yr, ptype, least(n_valid, 5) - 1,
-                   {price_bin_sql("drop_pct")}, count(*)
-            FROM cpop WHERE has_drop GROUP BY ALL""").fetchall():
-        price_rows.setdefault((yi[y], ti[t], k), [0] * (PRICE_BINS + 2))[b] = n
-    price = [list(k) + v for k, v in sorted(price_rows.items())]
-    impl = [[yi[y], ti[t], n, k, o] for y, t, n, k, o in con.execute("""
-        SELECT year(t.publish_time), t.procurement_type, count(*), count(*) FILTER (WHERE f.n_implausible > 0), count(*) FILTER (WHERE f.n_implausible_valid > 0)
-        FROM lotf f JOIN tenders t USING (tid)
-        WHERE f.grp = 'awarded' AND f.n_raw > 0 AND t.publish_time IS NOT NULL AND t.procurement_type IS NOT NULL GROUP BY ALL ORDER BY ALL""").fetchall()
-        if y in yi and t in ti]
-    return {"population": "lots of awarded tenders with at least one valid bid (implausible and test bids are not participants)",
-            "min_lots_per_group": MIN_LOTS_PER_ROW, "currency": cur,
-            "dims": {"year": years, "type": types},
-            "price_groups": list(PRICE_GROUPS), "price_bins": PRICE_BINS, "price_edges": PRICE_EDGES,
-            "columns": {"lots": ["year", "type", "one_bid", "all_but_one_rejected", "two_or_more_valid", "one_bid_no_drop", "cheaper_rejected",
-                                 "value_one_bid", "value_all_but_one_rejected", "value_two_or_more"],
-                        "price": ["year", "type", "valid_bids", "above_estimate", "at_estimate"] + [f"bin_{i}" for i in range(PRICE_BINS)],
-                        "impl": ["year", "type", "lots_with_bids", "lots_with_implausible_bid", "lots_with_implausible_bid_not_rejected"]},
-            "lots": lots, "price": price, "impl": impl}
 
 
 def _synthetic(data_dir) -> dict | None:
@@ -261,7 +204,7 @@ def build(data_dir: str | Path, out_dir: str | Path = "site/data", config: dict 
         med_all = None if med_all is None else round(med_all, 2)
         by_bidders = _price_by_bidders(con)
         implausible = _implausible(con, cfg)
-        cube = _cube(con)
+        cur = con.execute("SELECT currency FROM lots WHERE currency IS NOT NULL GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 1").fetchone()
         gallery = _gallery(con)
         year_tenders = dict(con.execute("SELECT year(publish_time), count(*) FROM tenders WHERE publish_time IS NOT NULL GROUP BY 1 ORDER BY 1").fetchall())
 
@@ -291,17 +234,14 @@ def build(data_dir: str | Path, out_dir: str | Path = "site/data", config: dict 
                                       "single_bid_no_drop_pct_of_single_bids_with_price", "single_bid_no_drop_pct_of_single_bids", "cheaper_rejected", "cheaper_rejected_pct")},
         "counts": {"tenders": n_tenders, "awarded_tenders": n_awarded, "lots": n_lots, "bids": n_bids, "buyers_awarded_tenders": buyers},
         "thresholds": {k: cfg[k] for k in ("implausible_bid", "single_bid_no_drop", "peer_groups")},
-        "currency": cube["currency"],
+        "currency": cur[0] if cur else "",
         "median_drop_pct": {"single_bid": drop["single_bid"]["median_drop_pct"], "competitive": drop["competitive"]["median_drop_pct"], "all": med_all},
     }
-    files = {"summary.json": summary, "by_year.json": by_year, "by_type.json": by_type, "price_drop.json": drop, "price_by_bidders.json": by_bidders, "implausible.json": implausible, "gallery.json": gallery, CUBE_FILE: cube}
+    files = {"summary.json": summary, "by_year.json": by_year, "by_type.json": by_type, "price_drop.json": drop, "price_by_bidders.json": by_bidders, "implausible.json": implausible, "gallery.json": gallery}
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     for name, data in files.items():
-        if name == CUBE_FILE:   # one row per line: readable diffs of a big file, still small
-            text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-        else:
-            text = json.dumps(data, ensure_ascii=False, indent=1)
+        text = json.dumps(data, ensure_ascii=False, indent=1)
         (out / name).write_text(text + "\n", encoding="utf-8")
     if not (out / RELEASE_FILE).exists():   # the demo publishes no data release: the pages say so
         (out / RELEASE_FILE).write_text(json.dumps({"tag": "none", "published": False, "released_on": None}, indent=1) + "\n", encoding="utf-8")
@@ -311,9 +251,8 @@ def build(data_dir: str | Path, out_dir: str | Path = "site/data", config: dict 
 FORBIDDEN_KEYS = {"name", "buyer", "procurer", "supplier", "supplier_name", "supplier_id", "code", "tid", "url", "title", "buyer_name"}
 
 
-def check(data_dir: str | Path, require_cube: bool = False) -> list[str]:
-    """Problems found in a site data folder: a missing or broken file, no headline, or a key that could carry a name or an id.
-    ``cube.json`` is a build product (not in git): it is checked when present, and must be there with ``require_cube`` (the pages build)."""
+def check(data_dir: str | Path) -> list[str]:
+    """Problems found in a site data folder: a missing or broken file, no headline, or a key that could carry a name or an id."""
     problems: list[str] = []
 
     def walk(x, where):
@@ -326,15 +265,12 @@ def check(data_dir: str | Path, require_cube: bool = False) -> list[str]:
             for v in x:
                 walk(v, where)
 
-    for f in FILES + ((CUBE_FILE,) if require_cube or (Path(data_dir) / CUBE_FILE).exists() else ()):
+    for f in FILES:
         p = Path(data_dir) / f
         try:
             walk(json.loads(p.read_text(encoding="utf-8")), f)
         except (OSError, ValueError) as e:
             problems.append(f"{f}: {e}")
-    cube = Path(data_dir) / CUBE_FILE
-    if cube.exists() and cube.stat().st_size > CUBE_MAX_BYTES:
-        problems.append(f"{CUBE_FILE}: {cube.stat().st_size} bytes, more than {CUBE_MAX_BYTES}")
     try:
         rel = json.loads((Path(data_dir) / RELEASE_FILE).read_text(encoding="utf-8"))
         if not isinstance(rel.get("published"), bool) or not rel.get("tag"):
@@ -354,7 +290,7 @@ def check(data_dir: str | Path, require_cube: bool = False) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     if len(args) == 2 and args[0] == "--check":
-        bad = check(args[1], require_cube=True)
+        bad = check(args[1])
         print("\n".join(bad) if bad else f"{args[1]}: ok")
         return 1 if bad else 0
     if not 1 <= len(args) <= 2:

@@ -60,12 +60,12 @@ Each synthetic dataset contains one planted case of each of the 12 patterns (`sy
 
 | seed | planted cases found | other hits | of them on planted companies | background |
 |-----:|--------------------:|-----------:|-----------------------------:|-----------:|
-| 7 (the demo) | 12 of 12 | 49 | 6 | 43 |
-| 1 | 12 of 12 | 46 | 6 | 40 |
-| 2 | 12 of 12 | 65 | 8 | 57 |
-| 3 | 12 of 12 | 62 | 6 | 56 |
+| 7 (the demo) | 12 of 12 | 51 | 7 | 44 |
+| 1 | 12 of 12 | 34 | 6 | 28 |
+| 2 | 12 of 12 | 64 | 5 | 59 |
+| 3 | 12 of 12 | 55 | 6 | 49 |
 
-Recall on the planted cases is 100% on all four seeds. Precision against the planted answers alone would be low (12 of 61 on seed 7), and
+Recall on the planted cases is 100% on all four seeds. Precision against the planted answers alone would be low (12 of 63 on seed 7), and
 that is expected rather than a defect. The other hits come from two places:
 
 * **Planted cases seen by a second pattern.** The companies and buyers of one planted case often fit a neighbouring pattern as well (a
