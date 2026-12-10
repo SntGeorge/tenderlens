@@ -1,0 +1,41 @@
+{
+ "person_markers": [
+  "sole trader",
+  "sole proprietor",
+  "individual entrepreneur",
+  "private entrepreneur",
+  "private person",
+  "self-employed",
+  "natural person",
+  "индивидуальный предприниматель",
+  "самозанятый",
+  "физическое лицо"
+ ],
+ "person_abbreviations": [
+  "IE",
+  "PE",
+  "SP",
+  "ИП"
+ ],
+ "legal_forms": [
+  "Ltd",
+  "LLC",
+  "Inc",
+  "Co.",
+  "Corp",
+  "JSC",
+  "PLC",
+  "LLP",
+  "GmbH",
+  "AG",
+  "S.A.",
+  "Foundation",
+  "Cooperative",
+  "Association",
+  "ООО",
+  "АО",
+  "ЗАО",
+  "ПАО",
+  "ОАО"
+ ]
+}

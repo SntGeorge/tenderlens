@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Pre-commit hook: private outputs and big files never reach git.
+# Enable once per clone:  git config core.hooksPath .githooks
+#   - named pattern hits, the composite view, pairs (pattern_hits*, pattern_entities*, pairs.parquet) -> refused
+#   - data/ and reports/ (generated from the seed)                                                     -> refused
+#   - any file larger than 5 MB                                                                        -> refused
+set -euo pipefail
+MAX=$((5 * 1024 * 1024))
+bad=0
+while IFS= read -r -d '' f; do
+  case "$f" in
+    *pattern_hits*|*pattern_entities*|*pairs.parquet)
+      echo "pre-commit: $f is a named-hits file: it never goes to git"; bad=1 ;;
+    data/*|reports/*)
+      echo "pre-commit: $f is generated data: run the generator instead of committing it"; bad=1 ;;
+  esac
+  size=$(git cat-file -s ":$f" 2>/dev/null || echo 0)
+  if [ "$size" -gt "$MAX" ]; then
+    echo "pre-commit: $f is $size bytes (limit 5 MB)"; bad=1
+  fi
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+if [ "$bad" -ne 0 ]; then
+  echo "pre-commit: commit refused (see above)."
+  exit 1
+fi

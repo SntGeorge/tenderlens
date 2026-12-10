@@ -1,0 +1,55 @@
+{
+ "generated_on": "2026-12-10",
+ "synthetic": {
+  "seed": 7
+ },
+ "tenders_published": {
+  "from": "2019-01-02",
+  "to": "2026-12-28"
+ },
+ "population": "lots of awarded tenders with at least one valid bid",
+ "headline": {
+  "one_valid_bid_pct": 49.49,
+  "single_bid_pct": 37.32,
+  "eliminated_to_one_pct": 12.18,
+  "lots": 16853
+ },
+ "flags": {
+  "single_bid": 6289,
+  "single_bid_pct": 37.32,
+  "eliminated_to_one": 2052,
+  "eliminated_to_one_pct": 12.18,
+  "single_bid_no_drop": 4489,
+  "single_bid_no_drop_pct": 26.64,
+  "single_bid_no_drop_pct_of_single_bids_with_price": 71.38,
+  "single_bid_no_drop_pct_of_single_bids": 71.38,
+  "cheaper_rejected": 146,
+  "cheaper_rejected_pct": 0.87
+ },
+ "counts": {
+  "tenders": 2763,
+  "awarded_tenders": 1983,
+  "lots": 21364,
+  "bids": 60330,
+  "buyers_awarded_tenders": 250
+ },
+ "thresholds": {
+  "implausible_bid": {
+   "ratio": 10.0
+  },
+  "single_bid_no_drop": {
+   "max_drop_pct": 1.0
+  },
+  "peer_groups": {
+   "min_buyers": 10,
+   "min_lots": 500,
+   "min_buyer_lots": 20
+  }
+ },
+ "currency": "CU",
+ "median_drop_pct": {
+  "single_bid": 0.04,
+  "competitive": 23.42,
+  "all": 5.2
+ }
+}

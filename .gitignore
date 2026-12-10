@@ -1,0 +1,20 @@
+# generated data: the generator makes it again from the seed
+/data/
+/reports/
+# build products of the pages workflow (site/data/*.json except these two are committed: the pages render their numbers from them)
+site/data/cube.json
+site/data/explore/
+# named pattern hits, the composite view and co-bidding pairs: private outputs, never in git
+*pattern_hits*
+pattern_entities*
+pairs.parquet
+__pycache__/
+.pytest_cache/
+.venv/
+*.egg-info/
+.DS_Store
+# fetched by scripts/fetch_vendor.sh (SHA-384 checked): too big for git, served from the site's own domain
+site/vendor/duckdb-eh.wasm
+site/vendor/duckdb-browser-eh.worker.js
+site/vendor/echarts-*.min.js
+CLAUDE.md

@@ -1,0 +1,139 @@
+# Shape parameters of the synthetic generator (tenderlens). Fitted on a real procurement dataset, then every value shifted by a fixed
+# factor of 5% to 15% and rounded to two significant digits (three or four where two would undo the shift); shares are weights
+# (the generator normalises them); money in an arbitrary unit; values that describe fewer than
+# 20 objects left out (10). Not the source's figures: do not quote them.
+
+[tenders]
+lots_per_tender_q = [2.1, 11.0, 37.0, 110.0]
+lots_per_tender_q_awarded = [3.4, 12.0, 43.0, 110.0]
+lots_per_tender_q_failed = [0.9, 1.8, 4.5, 35.0]
+window_days_q = [12.0, 13.0, 14.0]
+short_window_share_early = 0.34
+relaunch_share_of_codes = 0.015
+early_era_share = 0.32
+short_window_share_all = 0.1
+
+[tenders.status_share]
+evaluation = 0.0052
+failed = 0.26
+canceled = 0.0186
+awarded = 0.68
+
+[tenders.type_share]
+services = 0.14
+goods = 0.96
+works = 0.019
+
+[tenders.month_share]
+m01 = 0.06
+m02 = 0.084
+m03 = 0.09
+m04 = 0.078
+m05 = 0.073
+m06 = 0.061
+m07 = 0.059
+m08 = 0.076
+m09 = 0.067
+m10 = 0.099
+m11 = 0.13
+m12 = 0.098
+
+[buyers]
+zipf_exponent = 1.62
+tenders_per_buyer_q = [50.0, 117.0, 250.0]
+
+[buyers.type_share]
+agency = 0.2
+municipality = 0.17
+hospital = 0.32
+utility = 0.14
+other = 0.075
+
+[estimates]
+round_share = 0.8
+
+[estimates.log_mean]
+agency = 6.6
+utility = 5.0
+municipality = 5.5
+other = 6.6
+hospital = 4.9
+all = 6.2
+
+[estimates.log_sd]
+agency = 2.1
+utility = 2.1
+municipality = 2.1
+other = 1.8
+hospital = 1.7
+all = 2.3
+
+[bids]
+bids_per_lot_q = [2.2, 4.4, 6.6, 11.0]
+rejected_share = 0.4
+implausible_share = 0.18
+vat_share = 0.64
+first_at_estimate_share = 0.35
+real_per_lot_6plus_q = [6.4, 7.3, 9.1]
+rejected_failed = 0.87
+masked_share = 0.226
+first_ratio_q = [0.99, 1.7, 8.3]
+implausible_ratio_q = [590.0, 6000.0, 64000.0]
+
+[bids.real_per_lot_share_awarded]
+n1 = 0.427
+n2 = 0.24
+n3 = 0.15
+n4 = 0.078
+n5 = 0.043
+n6_plus = 0.077
+
+[bids.real_per_lot_share_other]
+n1 = 0.48
+n2 = 0.24
+n3 = 0.14
+n4 = 0.073
+n5 = 0.04
+n6_plus = 0.056
+
+[bids.rejected_by_n]
+n1 = 0.17
+n2 = 0.26
+n3 = 0.2
+n4 = 0.19
+n5_plus = 0.19
+
+[winner_drop_pct_q]
+valid_1 = [0.0, 0.025, 1.2, 11.6]
+valid_2 = [1.83, 11.2, 25.0, 41.0]
+valid_3 = [15.0, 29.0, 47.0, 66.0]
+valid_4 = [23.0, 37.0, 55.0, 72.0]
+valid_5_plus = [33.0, 47.0, 64.0, 77.0]
+
+[suppliers]
+power_exponent = 2.4
+per_1000_bids = 3.5
+
+[live]
+lots_with_log_share = 0.46
+steps_per_lot_q = [4.7, 10.0, 14.0]
+passive_share = 0.41
+attributed_by_value_share = 0.01
+
+[lots]
+without_cpv_share = 0.54
+
+# ---- set here, not fitted ---------------------------------------------------------------------------------------------------------------------
+
+[size]
+seed = 7
+tenders = 2600
+buyers = 250
+suppliers = 3000
+masked_supplier_share = 0.1
+start_year = 2019
+years = 8
+window_rule_year = 2024
+max_lots_per_tender = 40
+currency = "CU"
+vat_pct = 20

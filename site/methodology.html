@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-title="me.title" data-description="me.desc">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methodology: tenderlens</title>
+<meta name="description" content="What each number on the tenderlens demo means, where it comes from and how to reproduce it.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="lang-early.js"></script>
+</head>
+<body>
+<div class="synthetic" role="note" data-i18n="ui.synthetic">All data on this site are synthetic. No real organisations or people.</div>
+<nav class="topnav" aria-label="Site">
+  <a class="brand" data-keeplang href="index.html">tender<span>lens</span></a>
+  <div class="navlinks">
+    <a data-keeplang href="explore.html" data-i18n="nav.explore_short">Explore</a>
+    <a data-keeplang href="patterns.html" data-i18n="nav.patterns_short">Patterns</a>
+    <a data-keeplang href="methodology.html" data-i18n="nav.methodology_short">Methodology</a>
+    <div class="langs" role="group" aria-label="Language" id="langs">
+      <button type="button" data-lang="en" lang="en">EN</button>
+      <button type="button" data-lang="ru" lang="ru">RU</button>
+    </div>
+  </div>
+</nav>
+<header>
+  <p class="kicker" data-i18n="hdr.kicker">tenderlens · synthetic demo</p>
+  <h1 data-i18n="me.h1">Methodology: what each number means</h1>
+  <p class="navlink"><a data-keeplang href="index.html" data-i18n="me.nav_home">← Summary</a> · <a data-keeplang href="explore.html" data-i18n="me.nav_explore">Explore the data →</a><span data-if-patterns="nav.patterns_link"> · <a data-keeplang href="patterns.html">Patterns across many lots →</a></span></p>
+  <p class="lead" data-i18n="me.lead">Every number on the summary page, on company and buyer profiles and in lot lists is described here: what it counts, from which files it is computed, and what it does not say.</p>
+</header>
+
+<main>
+<section id="m-purpose">
+  <h2 data-i18n="me.purpose_h">Purpose</h2>
+  <p data-i18n="me.purpose_p">An open toolkit for machine-readable data about public e-auctions: competition indicators, recurring patterns and an explorer. This demo runs on synthetic data. It describes bids and prices and does not comment on people, parties or governments.</p>
+</section>
+
+<section id="m-facts-not-verdicts">
+  <h2 data-i18n="me.rule_h">Facts, not verdicts</h2>
+  <p data-i18n="me.rule_p1">The site states facts about named companies and buyers, for example how many lots a company won at a buyer in a year. It attaches no label, grade or position in any list to a named company or buyer. Findings that span many buyers appear only as totals, without names.</p>
+  <p data-i18n="me.rule_p2">A <strong>competition indicator</strong> is a reason to look closer, never proof. A lot with one valid bid, or with a rejected bid, often has an ordinary explanation: niche goods, a small lot, a short deadline, a missing document. The data do not carry the reason for a rejection.</p>
+</section>
+
+<section id="m-definitions">
+  <h2 data-i18n="me.def_h">Definitions</h2>
+  <ul>
+    <li id="m-lot" data-i18n="me.d.lot"><strong>Lot:</strong> one item of a tender, identified by the tender number and the lot number. A tender has one or more lots; every count on the site is per lot.</li>
+    <li id="m-real-bid" data-i18n="me.d.real"><strong>Real bid:</strong> a bid that is not implausible (see below) and not placed by a test participant (<code>is_test_participant</code> in the data). Other bids are listed on the lot card but never counted as participants.</li>
+    <li id="m-valid-bid" data-i18n="me.d.valid"><strong>Valid bid:</strong> a real bid that was not rejected after the auction. "Rejected" means removed from the evaluation (for example for missing documents), not outbid.</li>
+    <li id="m-winner" data-i18n="me.d.winner"><strong>Winner:</strong> the valid bid with the best place.</li>
+    <li id="m-population" data-i18n="me.d.population"><strong>Population:</strong> the shares on the summary page are computed over lots of awarded tenders that have at least one valid bid. Lots where every bid was rejected, and tenders that are not finished, are left out of the shares.</li>
+    <li id="m-estimate" data-i18n="me.d.estimate"><strong>Estimated price:</strong> the planned price of the lot. It is the buyer's estimate, not what was paid.</li>
+    <li id="m-below-estimate" data-i18n="me.d.below"><strong>Price below the estimate:</strong> how far the winner's price is under the estimated price, in percent, for lots where both are known and in the same currency.</li>
+  </ul>
+</section>
+
+<section id="m-facts">
+  <h2 data-i18n="me.f.h">The facts shown for lots, companies and buyers</h2>
+  <p data-i18n="me.f.p">Each fact is a yes/no property of one lot. A share is the number of lots with the property divided by the lots counted.</p>
+  <ul>
+    <li id="m-one-valid-bid" data-i18n="me.f.one_valid_bid"><strong>One valid bid:</strong> exactly one valid bid is left in the lot, either because only one bid was placed or because all the others were rejected. The home page shows both parts and their sum.</li>
+    <li id="m-all-but-one-rejected" data-i18n="me.f.all_but_one_rejected"><strong>All but one rejected:</strong> two or more real bids were placed and exactly one was not rejected.</li>
+    <li id="m-no-price-drop" data-i18n="me.f.no_price_drop"><strong>One valid bid and almost no price drop:</strong> a lot with one valid bid whose winning price is less than 1% below the estimate. A buyer may set the estimate close to the market price, so this alone says little.</li>
+    <li id="m-cheaper-bid-rejected" data-i18n="me.f.cheaper_bid_rejected"><strong>Bid with the best price rejected:</strong> a rejected bid had a better price excluding VAT than the winner and was not above the estimate. The data do not say why; the reason is often formal.</li>
+    <li id="m-implausible-bid" data-i18n="me.f.implausible_bid"><strong>Implausible bid:</strong> a bid whose price including VAT is at least 10 times the estimate in the same currency. Such bids look like typing errors or placeholders, are almost always rejected and do not count as participants. They are shown so that it is clear who appears to compete. The threshold is set in <code>config/flags.json</code>.</li>
+  </ul>
+</section>
+
+<section id="m-profiles">
+  <h2 data-i18n="me.p.h">Numbers on company and buyer profiles</h2>
+  <ul>
+    <li id="m-company-profile" data-i18n="me.p.org"><strong>Company profile:</strong> lots the company bid on, won, lost (valid bid, another bidder won) and lots where its bid was rejected, by year and by buyer. Each number links to the list of those lots, and the count of the list is the number shown.</li>
+    <li id="m-buyer-profile" data-i18n="me.p.buyer"><strong>Buyer profile:</strong> the buyer's lots with a valid bid and an award, the shares with one valid bid and with all but one rejected, the median price drop, the companies that won, and the bidding windows (days from publication to the bid deadline). Buyers are matched by name, with a list of known spellings.</li>
+    <li id="m-concentration" data-i18n="me.p.concentration"><strong>Top-1 share and HHI:</strong> the share of the buyer's won lots that went to its most frequent winner, and the Herfindahl-Hirschman index of the winners' shares (from 0 to 1; higher means the wins are concentrated among fewer companies). Both are plain arithmetic on the won lots and say nothing about the reasons.</li>
+    <li id="m-peer-groups" data-i18n="me.p.peer"><strong>Peer groups:</strong> a buyer is placed in a group (municipality, state body, education, medical, culture and sport, company, foundation or other) by fixed rules on its name. The median of the group is shown next to the buyer's figure as a reference, only for groups with at least 10 buyers and 500 lots; a buyer counts in its group's median when it has at least 20 lots of awarded tenders with a valid bid (key <code>peer_groups</code> in <code>config/flags.json</code>). It is a comparison, not a judgement.</li>
+    <li id="m-bidding-window" data-i18n="me.p.window"><strong>Bidding window:</strong> days between the publication of the tender and the bid deadline. Rules on the shortest window can change over time, so compare buyers within the same years.</li>
+  </ul>
+</section>
+
+<section id="m-price">
+  <h2 data-i18n="me.price_h">Price basis</h2>
+  <p data-i18n="me.price_p">Places follow the price <strong>excluding VAT</strong>; the estimate is compared with the price <strong>including VAT</strong>. So a bidder who pays VAT can hold the first place with a higher price including VAT, and "above the estimate" always uses the price including VAT.</p>
+</section>
+
+
+<section id="m-privacy">
+  <h2 data-i18n="me.mask_h">Privacy and masking</h2>
+  <p data-i18n="me.mask_p1">Private persons, sole traders and participants without a legal form are shown without a name and without any identifier; their bids are included in all totals. Doubt means mask. No profile exists for a masked participant. The words that mark a person are configuration (<code>config/privacy.json</code>), so the rule can be set for any language.</p>
+  <p data-i18n="me.mask_p2">Companies and buyers have a short public key in links (a hash of the id in the data). The key lets a link stay valid.</p>
+</section>
+
+<section id="m-sources">
+  <h2 data-i18n="me.where_h">Where each number comes from</h2>
+  <ul>
+    <li data-i18n="me.where.home"><strong>Summary page:</strong> <code>data/cube.json</code> and the other files in <code>data/</code>, built by <code>tenderlens.site_data</code> from the canonical tables. Filters add up the cube in the browser.</li>
+    <li data-i18n="me.where.explorer"><strong>Explorer, profiles and lists:</strong> Parquet files in <code>data/explore/</code> built by <code>tenderlens.explore_parquet</code> and <code>tenderlens.entities</code>, read in the browser. A list holds exactly the lots counted by the number that links to it.</li>
+    <li data-i18n="m.l1"><strong>Source:</strong> synthetic tables made by the generator <code>tenderlens.synth</code> of the repository (shapes from rounded, shifted parameters; every name and amount invented), in the canonical schema of <code>docs/data-model.md</code>.</li>
+    <li data-i18n="me.where.code">All code is in the repository; thresholds are in <code>config/flags.json</code>. A number that cannot be reproduced from the code is a bug.</li>
+  </ul>
+</section>
+
+<section id="m-cite">
+  <h2 data-i18n="me.cite_h">How to cite</h2>
+  <p data-i18n="me.cite_p">tenderlens synthetic demo, page address, generator seed 7. The numbers describe invented data: do not quote them as facts about any market.</p>
+  <h2 data-i18n="me.lic_h">Licence and data</h2>
+  <p data-i18n="me.lic_p">Code: MIT. Synthetic data: CC0. The machine-readable files of the summary page are in <a href="data/">data/</a>.</p>
+  <h2 data-i18n="me.contact_h">Questions and corrections</h2>
+  <p data-i18n="me.contact_p">Open an issue in the <a href="https://github.com/SntGeorge/tenderlens/issues">repository</a>. Please name the page, the number and what you expected.</p>
+</section>
+</main>
+
+<footer><p data-i18n="ft.p">Page built December 10, 2026 from synthetic data. Competition indicators only; nothing here describes a real company or buyer.</p><p data-i18n="ft.author" data-public-only hidden></p></footer>
+<script src="common.js"></script>
+<script src="methodology.js"></script>
+</body>
+</html>

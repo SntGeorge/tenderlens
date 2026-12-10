@@ -1,0 +1,46 @@
+{
+ "population": "lots of awarded tenders with at least one valid bid; the drop is known when the winner (place 1, valid bid) and a comparable estimate exist",
+ "drop_pct": "(estimate - winning price) / estimate, in percent; negative when the winning price is above the estimate",
+ "groups": [
+  {
+   "valid_bids": "1",
+   "lots": 8341,
+   "lots_with_known_drop": 8288,
+   "median_drop_pct": 0.04,
+   "p25_drop_pct": -0.05,
+   "p75_drop_pct": 1.18
+  },
+  {
+   "valid_bids": "2",
+   "lots": 3814,
+   "lots_with_known_drop": 3774,
+   "median_drop_pct": 10.99,
+   "p25_drop_pct": 2.03,
+   "p75_drop_pct": 24.9
+  },
+  {
+   "valid_bids": "3",
+   "lots": 2275,
+   "lots_with_known_drop": 2250,
+   "median_drop_pct": 27.45,
+   "p25_drop_pct": 13.09,
+   "p75_drop_pct": 45.54
+  },
+  {
+   "valid_bids": "4",
+   "lots": 1097,
+   "lots_with_known_drop": 1086,
+   "median_drop_pct": 36.92,
+   "p25_drop_pct": 23.5,
+   "p75_drop_pct": 56.55
+  },
+  {
+   "valid_bids": "5+",
+   "lots": 1326,
+   "lots_with_known_drop": 1309,
+   "median_drop_pct": 48.01,
+   "p25_drop_pct": 33.18,
+   "p75_drop_pct": 64.55
+  }
+ ]
+}

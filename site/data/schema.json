@@ -1,0 +1,375 @@
+{
+ "tables": {
+  "tenders": {
+   "description": {
+    "en": "One row per tender (one e-auction procedure)."
+   },
+   "fields": {
+    "tid": {
+     "example": "900001",
+     "description": {
+      "en": "Number of the tender. Key: lots.tid and bids.tid point to it."
+     }
+    },
+    "year": {
+     "example": "2020",
+     "description": {
+      "en": "Year the tender was published. The files are sorted by it: adding it to a filter or a join makes queries faster."
+     }
+    },
+    "published": {
+     "example": "2020-01-23",
+     "description": {
+      "en": "Publication date."
+     }
+    },
+    "publish_time": {
+     "example": "2020-01-23 04:16:14",
+     "description": {
+      "en": "Time the tender was published (no time zone is stored)."
+     }
+    },
+    "bid_end_time": {
+     "example": "2020-02-07 04:16:14",
+     "description": {
+      "en": "Deadline for bids."
+     }
+    },
+    "auction_time": {
+     "example": "2020-02-08 06:16:14",
+     "description": {
+      "en": "Time of the electronic auction. Empty if none is known."
+     }
+    },
+    "window_days": {
+     "example": "15.0",
+     "description": {
+      "en": "Days from publication to the application deadline (bid_end_time minus publish_time). Empty if either time is missing."
+     }
+    },
+    "code": {
+     "example": "SYN-2020-00014",
+     "description": {
+      "en": "Tender code given by the buyer. A relaunched tender can reuse a code."
+     }
+    },
+    "buyer": {
+     "example": "Juncton Polyclinic",
+     "description": {
+      "en": "Buyer (the procuring organisation)."
+     }
+    },
+    "title": {
+     "example": "Security services",
+     "description": {
+      "en": "Tender title."
+     }
+    },
+    "type": {
+     "example": "Goods",
+     "description": {
+      "en": "Procurement type: Goods, Services or Works."
+     }
+    },
+    "status": {
+     "example": "Failed",
+     "description": {
+      "en": "Status of the tender as given in the data (Awarded, Failed, Canceled, Under evaluation)."
+     }
+    },
+    "status_group": {
+     "example": "failed",
+     "description": {
+      "en": "Our grouping of the status: awarded, evaluation, failed, canceled, pre_auction, superseded. The flags and shares on the home page use awarded."
+     }
+    },
+    "n_lots": {
+     "example": "1",
+     "description": {
+      "en": "Number of lots in the tender."
+     }
+    },
+    "currency": {
+     "example": "XTS",
+     "description": {
+      "en": "Currency of the lots' estimated prices; mixed if the lots differ."
+     }
+    },
+    "sum_estimate": {
+     "example": "151.9",
+     "description": {
+      "en": "Sum of the lots' estimated prices (the planned price, not what was paid). Empty when the currencies are mixed."
+     }
+    },
+    "n_lots_one_valid_bid": {
+     "example": "0",
+     "description": {
+      "en": "Number of the tender's lots with exactly one valid (not rejected) bid."
+     }
+    },
+    "cpv_divisions": {
+     "example": "79",
+     "description": {
+      "en": "List of the two-digit CPV divisions of the lots; '--' means a lot without a CPV code."
+     }
+    },
+    "one_valid_bid": {
+     "example": "False",
+     "description": {
+      "en": "True if at least one lot of the tender has this flag: exactly one counted bid and it was not rejected. A risk indicator, not proof."
+     }
+    },
+    "all_but_one_rejected": {
+     "example": "False",
+     "description": {
+      "en": "True if at least one lot of the tender has this flag: two or more counted bids, exactly one of them not rejected. A risk indicator, not proof."
+     }
+    },
+    "one_valid_bid_no_price_drop": {
+     "example": "False",
+     "description": {
+      "en": "True if at least one lot of the tender has this flag: one valid bid and the winning price is less than 1% below the estimate. A risk indicator, not proof."
+     }
+    },
+    "cheaper_bid_rejected": {
+     "example": "False",
+     "description": {
+      "en": "True if at least one lot of the tender has this flag: a rejected bid was cheaper than the best valid one and not above the estimate. A risk indicator, not proof."
+     }
+    },
+    "implausible_bid": {
+     "example": "False",
+     "description": {
+      "en": "True if at least one lot of the tender has this flag: a bid at 10 times the estimate or more (such bids are not counted as participants). A risk indicator, not proof."
+     }
+    },
+    "buyer_key": {
+     "example": "345c54b56afd",
+     "description": {
+      "en": "Public key of the buyer (12 hex characters). The same buyer written in several ways has one key. Links the tender to the buyer's profile; empty when the tender has no buyer name."
+     }
+    }
+   }
+  },
+  "lots": {
+   "description": {
+    "en": "One row per lot of a tender."
+   },
+   "fields": {
+    "tid": {
+     "example": "900001",
+     "description": {
+      "en": "Tender number: joins to tenders.tid."
+     }
+    },
+    "year": {
+     "example": "2020",
+     "description": {
+      "en": "Year the tender was published (same as tenders.year). Use it with tid in joins."
+     }
+    },
+    "lot_no": {
+     "example": "1",
+     "description": {
+      "en": "Lot number inside the tender. A lot is identified by tid and lot_no; bids.tid and bids.lot_no point to it."
+     }
+    },
+    "title": {
+     "example": "Security services",
+     "description": {
+      "en": "Lot title as published (the language the buyer used)."
+     }
+    },
+    "cpv": {
+     "example": "79960000",
+     "description": {
+      "en": "CPV code of the lot (the EU procurement classifier); empty if the data do not give one."
+     }
+    },
+    "cpv_division": {
+     "example": "79",
+     "description": {
+      "en": "First two digits of the CPV code; '--' when the lot has none."
+     }
+    },
+    "estimate": {
+     "example": "151.9",
+     "description": {
+      "en": "Estimated price of the lot (the planned price), without relation to what was paid."
+     }
+    },
+    "currency": {
+     "example": "XTS",
+     "description": {
+      "en": "Currency of the estimate."
+     }
+    },
+    "n_bids": {
+     "example": "2",
+     "description": {
+      "en": "Number of counted bids: all bids in the lot except implausible ones and test entries."
+     }
+    },
+    "n_valid_bids": {
+     "example": "0",
+     "description": {
+      "en": "Number of counted bids that were not rejected (valid bids)."
+     }
+    },
+    "one_valid_bid": {
+     "example": "False",
+     "description": {
+      "en": "True if this lot has the flag: exactly one counted bid and it was not rejected. A risk indicator, not proof."
+     }
+    },
+    "all_but_one_rejected": {
+     "example": "False",
+     "description": {
+      "en": "True if this lot has the flag: two or more counted bids, exactly one of them not rejected. A risk indicator, not proof."
+     }
+    },
+    "one_valid_bid_no_price_drop": {
+     "example": "False",
+     "description": {
+      "en": "True if this lot has the flag: one valid bid and the winning price is less than 1% below the estimate. A risk indicator, not proof."
+     }
+    },
+    "cheaper_bid_rejected": {
+     "example": "False",
+     "description": {
+      "en": "True if this lot has the flag: a rejected bid was cheaper than the best valid one and not above the estimate. A risk indicator, not proof."
+     }
+    },
+    "implausible_bid": {
+     "example": "False",
+     "description": {
+      "en": "True if this lot has the flag: a bid at 10 times the estimate or more (such bids are not counted as participants). A risk indicator, not proof."
+     }
+    },
+    "implausible_bid_not_rejected": {
+     "example": "False",
+     "description": {
+      "en": "True if a bid at 10 times the estimate or more on this lot was not rejected (see implausible_bid). Such a bid is not counted as a participant."
+     }
+    },
+    "below_estimate_pct": {
+     "example": "",
+     "description": {
+      "en": "How far the winning price (incl. VAT) is below the estimate, in percent: (estimate - price) * 100 / estimate. Empty when there is no winner or the estimate and the price are in different currencies. Same formula as bids.below_estimate_pct."
+     }
+    },
+    "type": {
+     "example": "Goods",
+     "description": {
+      "en": "Procurement type of the tender (same as tenders.type)."
+     }
+    },
+    "status_group": {
+     "example": "failed",
+     "description": {
+      "en": "Status group of the tender (same as tenders.status_group)."
+     }
+    }
+   }
+  },
+  "bids": {
+   "description": {
+    "en": "One row per participant in a lot (their last bid)."
+   },
+   "fields": {
+    "tid": {
+     "example": "900001",
+     "description": {
+      "en": "Tender number: joins to tenders.tid (and, with lot_no, to lots)."
+     }
+    },
+    "year": {
+     "example": "2020",
+     "description": {
+      "en": "Year the tender was published; use it with tid in joins."
+     }
+    },
+    "lot_no": {
+     "example": "1",
+     "description": {
+      "en": "Lot number: with tid, joins to lots."
+     }
+    },
+    "name": {
+     "example": "Valewood Systems Group Ltd",
+     "description": {
+      "en": "Participant name. A private person or sole trader shows the mask text 'Private person or sole trader (name not published)' (see Masks)."
+     }
+    },
+    "place": {
+     "example": "1",
+     "description": {
+      "en": "Place of the bid in the lot (1 = best price without VAT). Empty if none is given."
+     }
+    },
+    "value": {
+     "example": "118.47",
+     "description": {
+      "en": "Last bid, price without VAT."
+     }
+    },
+    "vat_pct": {
+     "example": "20.0",
+     "description": {
+      "en": "VAT rate of the bid, percent."
+     }
+    },
+    "price": {
+     "example": "142.16",
+     "description": {
+      "en": "Last bid, price including VAT (this is the one compared with the estimate)."
+     }
+    },
+    "rejected": {
+     "example": "True",
+     "description": {
+      "en": "True if the participant was rejected after the auction (not accepted by the evaluation); the reason is in the protocol, which is not collected."
+     }
+    },
+    "org_key": {
+     "example": "33a807462fb7",
+     "description": {
+      "en": "Public key of the organisation (12 hex characters of a hash of its id). Links the bid to the organisation's profile. Empty for a masked participant."
+     }
+    },
+    "below_estimate_pct": {
+     "example": "6.41",
+     "description": {
+      "en": "How far the price incl. VAT is below the lot's estimated price, in percent (negative: above). Empty if the currencies differ or there is no estimate."
+     }
+    },
+    "implausible": {
+     "example": "False",
+     "description": {
+      "en": "True if the bid's price incl. VAT is at least the configured multiple (default 10x) of the lot's estimate. Such a bid is not counted as a participant (see the methodology)."
+     }
+    },
+    "test_entry": {
+     "example": "False",
+     "description": {
+      "en": "True if the bid comes from a test participant (is_test_participant in the data). Not counted as a participant."
+     }
+    }
+   }
+  }
+ },
+ "relations": {
+  "en": [
+   "tenders.tid = lots.tid: a tender has one or more lots.",
+   "lots.tid = bids.tid AND lots.lot_no = bids.lot_no: a lot has one row per participant. A lot is identified by tid and lot_no together.",
+   "Add year to a join or a filter when you can (tenders.year = lots.year = bids.year): the files are sorted by year and the browser then reads much less."
+  ]
+ },
+ "masks": {
+  "en": [
+   "A private person or sole trader gets no name and no key: name shows 'Private person or sole trader (name not published)' and org_key is empty.",
+   "The rule is 'in doubt, mask': a participant whose name shows no legal form is masked too. The words that mark a person are configuration (config/privacy.json).",
+   "All data of this demo are synthetic: every name is invented."
+  ]
+ }
+}

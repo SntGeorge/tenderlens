@@ -1,0 +1,68 @@
+{
+ "seed": 7,
+ "planted": 12,
+ "found": 12,
+ "other_hits": 31,
+ "items": {
+  "P1": {
+   "planted": 1,
+   "found": 1,
+   "other_hits": 4
+  },
+  "P2": {
+   "planted": 1,
+   "found": 1,
+   "other_hits": 0
+  },
+  "P3": {
+   "planted": 1,
+   "found": 1,
+   "other_hits": 3
+  },
+  "P4": {
+   "planted": 1,
+   "found": 1,
+   "other_hits": 6
+  },
+  "P5": {
+   "planted": 1,
+   "found": 1,
+   "other_hits": 11
+  },
+  "P6": {
+   "planted": 1,
+   "found": 1,
+   "other_hits": 0
+  },
+  "P7": {
+   "planted": 1,
+   "found": 1,
+   "other_hits": 7
+  },
+  "P8": {
+   "planted": 1,
+   "found": 1,
+   "other_hits": 0
+  },
+  "P9": {
+   "planted": 1,
+   "found": 1,
+   "other_hits": 0
+  },
+  "P10": {
+   "planted": 1,
+   "found": 1,
+   "other_hits": 0
+  },
+  "P11": {
+   "planted": 1,
+   "found": 1,
+   "other_hits": 0
+  },
+  "P12": {
+   "planted": 1,
+   "found": 1,
+   "other_hits": 0
+  }
+ }
+}

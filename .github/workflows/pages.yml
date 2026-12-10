@@ -1,0 +1,65 @@
+name: pages
+
+# Generates the synthetic data, runs the tests, builds site/data and publishes site/ on GitHub Pages. No secret is used.
+# One-time setup: Settings -> Pages -> Source = "GitHub Actions". Runs on every push to main and by hand.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      PYTHONPATH: src
+      PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements-dev.txt
+      - name: Tests (Python; the JavaScript tests run under the node of the runner)
+        run: python -m pytest -q
+      - name: Synthetic data (seed 7) and the privacy gate
+        run: |
+          python -m tenderlens.synth.generate --out data/synthetic --seed 7
+          python -m tenderlens.privacy --check data/synthetic
+      - name: Pattern counts, site data, explorer files, pages
+        run: |
+          python -m tenderlens.patterns data/synthetic --out reports --site site/data
+          python -m tenderlens.synth.truth data/synthetic reports --site site/data
+          python -m tenderlens.site_data data/synthetic site/data
+      - name: Local copies of DuckDB-WASM and ECharts (npm registry, SHA-384 checked)
+        run: bash scripts/fetch_vendor.sh
+      - name: Checks before publishing
+        run: |
+          python -m tenderlens.site_data --check site/data
+          python -m tenderlens.explore_parquet --check site/data/explore
+          python -m tenderlens.published site
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
+        with:
+          name: ${{ env.PAGES_ARTIFACT }}
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT }}

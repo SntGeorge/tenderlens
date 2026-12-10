@@ -1,0 +1,14 @@
+[project]
+name = "tenderlens"
+version = "0.1.0"
+description = "Risk indicators, recurring patterns and an explorer for public e-auction data, with a synthetic-data demo"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = ["duckdb"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

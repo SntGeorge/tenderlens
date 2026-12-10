@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-title="x.title" data-description="x.description">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore the data: tenderlens (synthetic demo)</title>
+<meta name="description" content="Search and browse every synthetic tender: buyers, tenders, lots and bids. Facts only, invented data.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="lang-early.js"></script>
+</head>
+<body>
+<div class="synthetic" role="note" data-i18n="ui.synthetic">All data on this site are synthetic. No real organisations or people.</div>
+<nav class="topnav" aria-label="Site">
+  <a class="brand" data-keeplang href="index.html">tender<span>lens</span></a>
+  <div class="navlinks">
+    <a data-keeplang href="explore.html" data-i18n="nav.explore_short">Explore</a>
+    <a data-keeplang href="patterns.html" data-i18n="nav.patterns_short">Patterns</a>
+    <a data-keeplang href="methodology.html" data-i18n="nav.methodology_short">Methodology</a>
+    <div class="langs" role="group" aria-label="Language" id="langs">
+      <button type="button" data-lang="en" lang="en">EN</button>
+      <button type="button" data-lang="ru" lang="ru">RU</button>
+    </div>
+  </div>
+</nav>
+<header class="wide">
+  <p class="kicker" data-i18n="x.kicker">tenderlens · synthetic demo</p>
+  <h1 data-i18n="x.h1">Explore the data</h1>
+  <p class="navlink"><a data-keeplang href="index.html" data-i18n="nav.summary">Summary</a> · <a data-keeplang href="methodology.html" data-i18n="nav.methodology">How the numbers are made →</a></p>
+  <p class="lead" data-i18n="x.lead">Every tender of the synthetic data set. Filter and sort, open a tender to see its lots and bids, download the filtered list as CSV, or run your own SQL query. This page shows facts only: no scores, no labels.</p>
+</header>
+
+<main class="wide">
+<noscript><p class="warn" data-i18n="x.nojs" data-i18n-soon="x.nojs_soon">This page needs JavaScript.</p></noscript>
+<p class="warn" id="engine-error" hidden></p>
+<div id="loader" class="loader" hidden role="status" aria-live="polite"><p id="loader-text"></p><progress id="loader-bar" max="100"></progress></div>
+<div id="app" hidden>
+<p class="note" id="names-note" data-i18n="x.names_note">Every name on this page is invented.</p>
+<div class="gsearch" role="search">
+  <label for="gs" data-i18n="x.search.label">Find an organisation, a buyer or a tender</label>
+  <input type="search" id="gs" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gs-list" autocomplete="off" spellcheck="false" data-i18n-placeholder="x.search.placeholder" placeholder="Name, tender code or number (at least 2 characters)">
+  <ul id="gs-list" role="listbox" hidden></ul>
+  <p class="note" id="gs-status" role="status" aria-live="polite"></p>
+  <p class="note" data-i18n="x.search.hint">Search ignores upper and lower case and accents.</p>
+</div>
+<section id="profile" class="card" hidden aria-live="polite"></section>
+<p class="note" id="route-note" role="status" hidden></p>
+<div id="listview">
+<section class="controls" aria-label="Filters">
+  <label><span data-i18n="x.year">Year</span><select id="f-year"></select></label>
+  <label><span data-i18n="x.type">Procurement Type</span><select id="f-type"></select></label>
+  <label><span data-i18n="x.group">Status group</span><select id="f-group"></select></label>
+  <label><span data-i18n="x.buyer">Buyer contains</span><input type="search" id="f-buyer" autocomplete="off"></label>
+  <label class="f-text"><span data-i18n="x.text">Title or code contains</span><input type="search" id="f-text" autocomplete="off"></label>
+  <label class="f-cpv"><span data-i18n="x.cpv">CPV section</span><select id="f-cpv"></select></label>
+  <label class="f-sort"><span data-i18n="x.sort">Sort by</span><span class="sortrow"><select id="f-sort"></select><button type="button" id="f-dir" aria-label="Sort direction">↓</button></span></label>
+</section>
+<p class="warn" id="cpv-warn" hidden></p>
+<fieldset class="flags" id="f-flags"><legend data-i18n="x.flags">Lot facts (a tender matches when at least one of its lots has the fact)</legend></fieldset>
+<p class="note" id="flags-note" data-i18n="x.flags_note">These describe the bids, they are not verdicts: a lot with one valid bid, or with a rejected bid, proves nothing by itself. Definitions are on the methodology page.</p>
+<p class="actions"><button type="button" id="reset" data-i18n="x.reset">Reset filters</button> <button type="button" id="csv" data-i18n="x.csv">Download these tenders (CSV)</button> <span id="csv-note" class="note"></span></p>
+<p class="note" id="count" role="status" aria-live="polite"></p>
+<table class="ex" id="ex">
+  <thead><tr>
+    <th data-col="code"><button type="button" data-sort="code" data-i18n="x.th.code">Code</button></th>
+    <th data-col="title"><button type="button" data-sort="title" data-i18n="x.th.title">Title</button></th>
+    <th data-col="buyer"><button type="button" data-sort="buyer" data-i18n="x.th.buyer">Buyer</button></th>
+    <th data-col="type"><button type="button" data-sort="type" data-i18n="x.th.type">Procurement Type</button></th>
+    <th data-col="status"><button type="button" data-sort="status" data-i18n="x.th.status">Status</button></th>
+    <th data-col="published"><button type="button" data-sort="published" data-i18n="x.th.published">Publish time</button></th>
+    <th data-col="n_lots" class="nr"><button type="button" data-sort="n_lots" data-i18n="x.th.n_lots">Lots</button></th>
+    <th data-col="sum_estimate" class="nr"><button type="button" data-sort="sum_estimate" data-i18n="x.th.sum_estimate">Estimated value</button></th>
+    <th data-col="n_lots_one_valid_bid" class="nr"><button type="button" data-sort="n_lots_one_valid_bid" data-i18n="x.th.n_lots_one_valid_bid">Lots with one valid bid</button></th>
+  </tr></thead>
+  <tbody></tbody>
+</table>
+<nav class="pager" aria-label="Pages">
+  <button type="button" id="prev" data-i18n="x.prev">Previous</button>
+  <span id="pageinfo"></span>
+  <button type="button" id="next" data-i18n="x.next">Next</button>
+</nav>
+</div>
+<section id="lotlist" class="card" hidden aria-live="polite">
+  <p class="navlink"><a data-keeplang href="explore.html" data-i18n="x.l.back">All tenders</a></p>
+  <div id="ll-body"></div>
+  <div id="ll-tools" class="controls">
+    <label class="f-sort"><span data-i18n="x.sort">Sort by</span><span class="sortrow"><select id="ll-sort"></select><button type="button" id="ll-dir" aria-label="Sort direction">↓</button></span></label>
+    <p class="actions"><button type="button" id="ll-csv" data-i18n="x.l.csv">Download this list (CSV)</button> <span id="ll-note" class="note"></span></p>
+    <nav class="pager" aria-label="Pages"><button type="button" id="ll-prev" data-i18n="x.prev">Previous</button> <span id="ll-page"></span> <button type="button" id="ll-next" data-i18n="x.next">Next</button></nav>
+  </div>
+</section>
+<section id="card" class="card" hidden aria-live="polite"></section>
+<details class="sqlbox" id="schemabox">
+  <summary data-i18n="x.schema.h">Data schema: tables, fields, how they join</summary>
+  <p class="note" data-i18n="x.schema.help">Three tables. Types come from the Parquet files; descriptions and examples from schema.json. Example values are illustrative.</p>
+  <p class="warn" id="schema-error" hidden></p>
+  <div id="schema-out"></div>
+</details>
+<details class="sqlbox" id="sqlbox">
+  <summary data-i18n="x.sql.h">Advanced: run your own SQL query</summary>
+  <p class="note" data-i18n="x.sql.help">One SELECT query over the tables <code>tenders</code>, <code>lots</code> and <code>bids</code>. At most 10,000 rows are returned. The query runs in your browser; nothing is sent anywhere.</p>
+  <p class="note" id="sql-examples-label" data-i18n="x.ex.h">Examples (they fill the box; press Run):</p>
+  <p class="examples" id="sql-examples"></p>
+  <textarea id="sql" rows="6" spellcheck="false" aria-label="SQL">SELECT year, status_group, count(*) AS tenders
+FROM tenders
+GROUP BY ALL
+ORDER BY year DESC, tenders DESC</textarea>
+  <p class="actions"><button type="button" id="sql-run" data-i18n="x.sql.run">Run</button> <span id="sql-note" class="note" role="status"></span></p>
+  <p class="warn" id="sql-error" hidden></p>
+  <div class="tablewrap-in" id="sql-out"></div>
+</details>
+<p class="note" data-i18n="x.note">Synthetic data; prices are in an invented currency unit. A "valid bid" is a bid that was not rejected. Private persons and sole traders are shown without a name. These are facts, not accusations: a tender with one bid, or with a rejected bid, proves nothing by itself.</p>
+</div>
+</main>
+
+<footer><p data-i18n="ft.release" data-i18n-soon="ft.release_soon" id="release-date">Synthetic demo data (CC0).</p><p data-i18n="ft.p">Page built December 10, 2026 from synthetic data. Competition indicators only; nothing here describes a real company or buyer.</p><p data-i18n="ft.author" data-public-only hidden></p></footer>
+<script src="common.js"></script>
+<script src="explore-sql.js"></script>
+<script src="investigate.js"></script>
+<script src="explore.js"></script>
+</body>
+</html>

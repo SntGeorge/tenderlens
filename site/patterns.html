@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en" data-title="pt.title" data-description="pt.desc">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patterns across many lots: tenderlens (synthetic demo)</title>
+<meta name="description" content="Counts of recurring constellations in e-auctions, without names: what each one is, why it matters and what explains it ordinarily. Synthetic data with planted cases.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="lang-early.js"></script>
+</head>
+<body>
+<div class="synthetic" role="note" data-i18n="ui.synthetic">All data on this site are synthetic. No real organisations or people.</div>
+<nav class="topnav" aria-label="Site">
+  <a class="brand" data-keeplang href="index.html">tender<span>lens</span></a>
+  <div class="navlinks">
+    <a data-keeplang href="explore.html" data-i18n="nav.explore_short">Explore</a>
+    <a data-keeplang href="patterns.html" data-i18n="nav.patterns_short">Patterns</a>
+    <a data-keeplang href="methodology.html" data-i18n="nav.methodology_short">Methodology</a>
+    <div class="langs" role="group" aria-label="Language" id="langs">
+      <button type="button" data-lang="en" lang="en">EN</button>
+      <button type="button" data-lang="ru" lang="ru">RU</button>
+    </div>
+  </div>
+</nav>
+<header>
+  <p class="kicker" data-i18n="hdr.kicker">tenderlens · synthetic demo</p>
+  <h1 data-i18n="pt.h1">Patterns across many lots</h1>
+  <p class="navlink"><a data-keeplang href="index.html" data-i18n="pt.nav_home">← Summary</a> · <a data-keeplang href="methodology.html" data-i18n="pt.nav_method">Methodology →</a></p>
+  <p class="lead" data-i18n="pt.lead">Some constellations of facts are worth a closer look when they repeat across many lots: the same two companies meeting again and again, a cheaper bid rejected in favour of the same company, a participant that never bids in the live auction. This page counts them. It names no company and no buyer.</p>
+  <p class="lead"><strong data-i18n="pt.rule">The data are synthetic, so the patterns are shown openly. On real data, named cases belong in a private review, not on a public page. The generator plants one known case of every pattern; the table below shows how many of them the engine finds.</strong></p>
+  <p data-i18n="pt.rule2">A pattern is a reason to look closer, not a finding. Each one has ordinary explanations, listed under it; the reasons for rejections are not in the data.</p>
+</header>
+
+<main>
+<section id="p-how">
+  <h2 data-i18n="pt.how_h">How to read the numbers</h2>
+  <p data-i18n="pt.how_p"><strong>Cases</strong>: how many times the pattern occurs (a pair of companies, a company, a buyer, depending on the pattern). <strong>Lots behind them</strong>: distinct lots that make up those cases. <strong>Expected by chance</strong>, where shown: how many cases appear when the outcomes are shuffled at random 100 times; a count inside that range cannot be told apart from chance. Breakdowns are shown only for patterns with at least 10 cases, and never by buyer group for patterns about buyers, so that no single company or buyer can be singled out. Formulas and thresholds: <code>docs/patterns.md</code> and <code>config/flags.json</code> in the repository.</p>
+  <p data-i18n="pt.refs">Background: the OECD Guidelines for Fighting Bid Rigging in Public Procurement describe bid rotation, cover bids, bid suppression and fixed price relations; the Open Contracting Partnership's Red Flags for Integrity list single bids, rejected cheaper bids, prices close to the estimate, new suppliers with large contracts, buyer concentration and short bidding windows.</p>
+</section>
+<section id="p-find">
+  <h2 data-i18n="pt.find_h">Known answers</h2>
+  <p data-i18n="pt.find_p">The generator plants one case of every pattern (seed 7). Found: the planted case is among the engine's hits. Other hits: cases the engine also reports; they come from the random background (two firms that happen to meet often) and from planted cases of other patterns that fit this one too.</p>
+  <p><strong><span data-t="{findability.found|int}">12</span> / <span data-t="{findability.planted|int}">12</span></strong></p>
+  <div class="tablewrap"><table class="plain" id="find-table"><thead><tr><th scope="col" data-i18n="pt.find_th.pattern">Pattern</th><th scope="col" data-i18n="pt.find_th.planted">Planted</th><th scope="col" data-i18n="pt.find_th.found">Found</th><th scope="col" data-i18n="pt.find_th.other">Other hits</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="p-P1" class="pt">
+  <h2 data-i18n="pt.P1.name">Dominant pair</h2>
+  <p data-i18n="pt.P1.what">Two companies meet in at least 8 lots of at least 3 tenders, and one of them comes out ahead of the other in at least 95% of the lots where one of them is ahead (better place, or the other rejected).</p>
+  <p><strong data-i18n="pt.why">Why it matters:</strong> <span data-i18n="pt.P1.why">a company that always loses to the same competitor may be submitting cover bids (OECD).</span></p>
+  <p><strong data-i18n="pt.ordinary">Ordinary explanations:</strong> <span data-i18n="pt.P1.caveat">one company is simply cheaper or better at preparing documents; in most cases the lead comes from the other company's rejections, whose reasons are unknown.</span></p>
+  <dl class="ptnums">
+    <div><dt data-i18n="pt.cases">Cases</dt><dd><span data-t="{indicators.items.P1.hits|int}">5</span></dd></div>
+    <div><dt data-i18n="pt.entities">Companies or buyers involved</dt><dd><span data-t="{indicators.items.P1.entities|int}">10</span></dd></div>
+    <div><dt data-i18n="pt.lots">Lots behind them</dt><dd><span data-t="{indicators.items.P1.evidence_lots|int}">55</span></dd></div>
+    <div><dt data-i18n="pt.chance">Expected by chance</dt><dd><span data-t="{indicators.items.P1.chance.expected|dec1}">0.5</span></dd></div>
+    <div><dt data-i18n="pt.chance_range">95% of random runs</dt><dd><span data-t="{indicators.items.P1.chance.low|int}–{indicators.items.P1.chance.high|int}">0–3</span></dd></div>
+  </dl>
+  <div class="ptbreak" id="pt-break-P1" data-id="P1"></div>
+</section>
+<section id="p-P2" class="pt">
+  <h2 data-i18n="pt.P2.name">Wins in turns at one buyer</h2>
+  <p data-i18n="pt.P2.what">At one buyer and in one product category, 3 or more companies win the repeated purchases in turns and take part in each other's wins, more regularly than a random order of the same wins would give.</p>
+  <p><strong data-i18n="pt.why">Why it matters:</strong> <span data-i18n="pt.P2.why">bid rotation is a classic form of bid rigging (OECD).</span></p>
+  <p><strong data-i18n="pt.ordinary">Ordinary explanations:</strong> <span data-i18n="pt.P2.caveat">small markets alternate by chance; categories are known only for lots that reached the live auction.</span></p>
+  <dl class="ptnums">
+    <div><dt data-i18n="pt.cases">Cases</dt><dd><span data-t="{indicators.items.P2.hits|int}">1</span></dd></div>
+    <div><dt data-i18n="pt.entities">Companies or buyers involved</dt><dd><span data-t="{indicators.items.P2.entities|int}">3</span></dd></div>
+    <div><dt data-i18n="pt.lots">Lots behind them</dt><dd><span data-t="{indicators.items.P2.evidence_lots|int}">18</span></dd></div>
+    <div><dt data-i18n="pt.chance">Expected by chance</dt><dd><span data-t="{indicators.items.P2.chance.expected|dec1}">0.0</span></dd></div>
+    <div><dt data-i18n="pt.chance_range">95% of random runs</dt><dd><span data-t="{indicators.items.P2.chance.low|int}–{indicators.items.P2.chance.high|int}">0–0</span></dd></div>
+  </dl>
+  <div class="ptbreak" id="pt-break-P2" data-id="P2"></div>
+</section>
+<section id="p-P3" class="pt">
+  <h2 data-i18n="pt.P3.name">Permanent runner-up</h2>
+  <p data-i18n="pt.P3.what">A company takes second place behind the same winner in at least 8 lots of 3 tenders and is ahead of it in at most 10% of their joint lots.</p>
+  <p><strong data-i18n="pt.why">Why it matters:</strong> <span data-i18n="pt.P3.why">a steady second place behind the same company can be a sign of complementary bidding (OECD).</span></p>
+  <p><strong data-i18n="pt.ordinary">Ordinary explanations:</strong> <span data-i18n="pt.P3.caveat">a second supplier with a slightly higher price list; a niche product with two suppliers.</span></p>
+  <dl class="ptnums">
+    <div><dt data-i18n="pt.cases">Cases</dt><dd><span data-t="{indicators.items.P3.hits|int}">4</span></dd></div>
+    <div><dt data-i18n="pt.entities">Companies or buyers involved</dt><dd><span data-t="{indicators.items.P3.entities|int}">8</span></dd></div>
+    <div><dt data-i18n="pt.lots">Lots behind them</dt><dd><span data-t="{indicators.items.P3.evidence_lots|int}">41</span></dd></div>
+  </dl>
+  <div class="ptbreak" id="pt-break-P3" data-id="P3"></div>
+</section>
+<section id="p-P4" class="pt">
+  <h2 data-i18n="pt.P4.name">Cheaper bid rejected, same beneficiary</h2>
+  <p data-i18n="pt.P4.what">In lots where a cheaper bid within the estimate was rejected, the same company holds the best remaining bid, in at least 3 lots of 3 tenders at 2 buyers or more.</p>
+  <p><strong data-i18n="pt.why">Why it matters:</strong> <span data-i18n="pt.P4.why">excluding the lowest bid is a red flag in the Open Contracting Partnership's list.</span></p>
+  <p><strong data-i18n="pt.ordinary">Ordinary explanations:</strong> <span data-i18n="pt.P4.caveat">missing documents and other formal reasons are common; the reasons are not in the data; large suppliers benefit from any rejection.</span></p>
+  <dl class="ptnums">
+    <div><dt data-i18n="pt.cases">Cases</dt><dd><span data-t="{indicators.items.P4.hits|int}">7</span></dd></div>
+    <div><dt data-i18n="pt.entities">Companies or buyers involved</dt><dd><span data-t="{indicators.items.P4.entities|int}">7</span></dd></div>
+    <div><dt data-i18n="pt.lots">Lots behind them</dt><dd><span data-t="{indicators.items.P4.evidence_lots|int}">27</span></dd></div>
+  </dl>
+  <div class="ptbreak" id="pt-break-P4" data-id="P4"></div>
+</section>
+<section id="p-P5" class="pt">
+  <h2 data-i18n="pt.P5.name">Participant that stays silent</h2>
+  <p data-i18n="pt.P5.what">A company submits a bid but places no bid in the live auction in at least 5 lots of 3 tenders won by the same company (80% or more of their joint lots), while it stays silent in at most 50% of its other lots.</p>
+  <p><strong data-i18n="pt.why">Why it matters:</strong> <span data-i18n="pt.P5.why">a participant that does not compete against one particular company may be a complementary bidder (OECD).</span></p>
+  <p><strong data-i18n="pt.ordinary">Ordinary explanations:</strong> <span data-i18n="pt.P5.caveat">a submitted price far above the others leaves no reason to bid; a company may decide not to undercut a known price leader.</span></p>
+  <dl class="ptnums">
+    <div><dt data-i18n="pt.cases">Cases</dt><dd><span data-t="{indicators.items.P5.hits|int}">12</span></dd></div>
+    <div><dt data-i18n="pt.entities">Companies or buyers involved</dt><dd><span data-t="{indicators.items.P5.entities|int}">17</span></dd></div>
+    <div><dt data-i18n="pt.lots">Lots behind them</dt><dd><span data-t="{indicators.items.P5.evidence_lots|int}">103</span></dd></div>
+  </dl>
+  <div class="ptbreak" id="pt-break-P5" data-id="P5"></div>
+</section>
+<section id="p-P6" class="pt">
+  <h2 data-i18n="pt.P6.name">Price just under the estimate</h2>
+  <p data-i18n="pt.P6.what">A company wins competitive lots (two or more valid bids) at less than 1% below the estimate in at least 10 lots of 3 tenders, and these are at least 60% of its competitive wins.</p>
+  <p><strong data-i18n="pt.why">Why it matters:</strong> <span data-i18n="pt.P6.why">a winning price close to the estimate is a red flag in the Open Contracting Partnership's list.</span></p>
+  <p><strong data-i18n="pt.ordinary">Ordinary explanations:</strong> <span data-i18n="pt.P6.caveat">well-set estimates and market prices close to them.</span></p>
+  <dl class="ptnums">
+    <div><dt data-i18n="pt.cases">Cases</dt><dd><span data-t="{indicators.items.P6.hits|int}">1</span></dd></div>
+    <div><dt data-i18n="pt.entities">Companies or buyers involved</dt><dd><span data-t="{indicators.items.P6.entities|int}">1</span></dd></div>
+    <div><dt data-i18n="pt.lots">Lots behind them</dt><dd><span data-t="{indicators.items.P6.evidence_lots|int}">18</span></dd></div>
+  </dl>
+  <div class="ptbreak" id="pt-break-P6" data-id="P6"></div>
+</section>
+<section id="p-P7" class="pt">
+  <h2 data-i18n="pt.P7.name">New participant, large win</h2>
+  <p data-i18n="pt.P7.what">A company that first appears in the e-auctions in our data wins, within 90 days, an amount at or above what 99% of new participants win in their first 90 days.</p>
+  <p><strong data-i18n="pt.why">Why it matters:</strong> <span data-i18n="pt.P7.why">a new supplier with a large contract is a red flag in the Open Contracting Partnership's list.</span></p>
+  <p><strong data-i18n="pt.ordinary">Ordinary explanations:</strong> <span data-i18n="pt.P7.caveat">an established firm entering e-auctions looks the same; one large works contract dominates the amount.</span></p>
+  <dl class="ptnums">
+    <div><dt data-i18n="pt.cases">Cases</dt><dd><span data-t="{indicators.items.P7.hits|int}">8</span></dd></div>
+    <div><dt data-i18n="pt.entities">Companies or buyers involved</dt><dd><span data-t="{indicators.items.P7.entities|int}">8</span></dd></div>
+    <div><dt data-i18n="pt.lots">Lots behind them</dt><dd><span data-t="{indicators.items.P7.evidence_lots|int}">54</span></dd></div>
+  </dl>
+  <div class="ptbreak" id="pt-break-P7" data-id="P7"></div>
+</section>
+<section id="p-P8" class="pt">
+  <h2 data-i18n="pt.P8.name">One company wins most of a buyer's lots</h2>
+  <p data-i18n="pt.P8.what">At a buyer with at least 20 tenders, one company wins at least 50% of the lots (or the concentration index HHI is at least 0.25), in at least 3 tenders.</p>
+  <p><strong data-i18n="pt.why">Why it matters:</strong> <span data-i18n="pt.P8.why">buyer concentration is a red flag in the Open Contracting Partnership's list.</span></p>
+  <p><strong data-i18n="pt.ordinary">Ordinary explanations:</strong> <span data-i18n="pt.P8.caveat">specialised buyers have few possible suppliers.</span></p>
+  <dl class="ptnums">
+    <div><dt data-i18n="pt.cases">Cases</dt><dd><span data-t="{indicators.items.P8.hits|int}">1</span></dd></div>
+    <div><dt data-i18n="pt.entities">Companies or buyers involved</dt><dd><span data-t="{indicators.items.P8.entities|int}">1</span></dd></div>
+    <div><dt data-i18n="pt.lots">Lots behind them</dt><dd><span data-t="{indicators.items.P8.evidence_lots|int}">20</span></dd></div>
+  </dl>
+  <div class="ptbreak" id="pt-break-P8" data-id="P8"></div>
+</section>
+<section id="p-P9" class="pt">
+  <h2 data-i18n="pt.P9.name">Fixed price ratio</h2>
+  <p data-i18n="pt.P9.what">Two companies submit bids whose ratio stays within 2% from lot to lot, in at least 6 joint lots of 3 tenders, while their prices relative to the estimate move.</p>
+  <p><strong data-i18n="pt.why">Why it matters:</strong> <span data-i18n="pt.P9.why">bids at a fixed percentage of each other are named by the OECD as a sign of coordination.</span></p>
+  <p><strong data-i18n="pt.ordinary">Ordinary explanations:</strong> <span data-i18n="pt.P9.caveat">price lists of one distributor; a unit or quantity convention.</span></p>
+  <dl class="ptnums">
+    <div><dt data-i18n="pt.cases">Cases</dt><dd><span data-t="{indicators.items.P9.hits|int}">1</span></dd></div>
+    <div><dt data-i18n="pt.entities">Companies or buyers involved</dt><dd><span data-t="{indicators.items.P9.entities|int}">2</span></dd></div>
+    <div><dt data-i18n="pt.lots">Lots behind them</dt><dd><span data-t="{indicators.items.P9.evidence_lots|int}">6</span></dd></div>
+    <div><dt data-i18n="pt.chance">Expected by chance</dt><dd><span data-t="{indicators.items.P9.chance.expected|dec1}">0.0</span></dd></div>
+    <div><dt data-i18n="pt.chance_range">95% of random runs</dt><dd><span data-t="{indicators.items.P9.chance.low|int}–{indicators.items.P9.chance.high|int}">0–0</span></dd></div>
+  </dl>
+  <div class="ptbreak" id="pt-break-P9" data-id="P9"></div>
+</section>
+<section id="p-P10" class="pt">
+  <h2 data-i18n="pt.P10.name">Implausible bids around the same winner</h2>
+  <p data-i18n="pt.P10.what">A company places bids at 10 times the estimate or more in tenders won by the same company: at least 5 such tenders, at least 50% of its tenders with such bids, and 3 times as often as independent participation would give.</p>
+  <p><strong data-i18n="pt.why">Why it matters:</strong> <span data-i18n="pt.P10.why">bids that cannot win can make a purchase look competitive (OECD: cover bids).</span></p>
+  <p><strong data-i18n="pt.ordinary">Ordinary explanations:</strong> <span data-i18n="pt.P10.caveat">typing errors; a placeholder price on lots a company does not want to supply. Such bids never count as participants in our facts.</span></p>
+  <dl class="ptnums">
+    <div><dt data-i18n="pt.cases">Cases</dt><dd><span data-t="{indicators.items.P10.hits|int}">1</span></dd></div>
+    <div><dt data-i18n="pt.entities">Companies or buyers involved</dt><dd><span data-t="{indicators.items.P10.entities|int}">2</span></dd></div>
+    <div><dt data-i18n="pt.lots">Lots behind them</dt><dd><span data-t="{indicators.items.P10.evidence_lots|int}">6</span></dd></div>
+  </dl>
+  <div class="ptbreak" id="pt-break-P10" data-id="P10"></div>
+</section>
+<section id="p-P11" class="pt">
+  <h2 data-i18n="pt.P11.name">Relaunch won by an earlier loser</h2>
+  <p data-i18n="pt.P11.what">A failed tender is relaunched under the same code, and a company that was rejected in it, or did not take part, wins the relaunch; at least 3 times at 2 buyers.</p>
+  <p><strong data-i18n="pt.why">Why it matters:</strong> <span data-i18n="pt.P11.why">a relaunch that changes the result can deserve a look at why the first tender failed.</span></p>
+  <p><strong data-i18n="pt.ordinary">Ordinary explanations:</strong> <span data-i18n="pt.P11.caveat">a normal second attempt after fixing documents; relaunches under a new code are not linked yet.</span></p>
+  <dl class="ptnums">
+    <div><dt data-i18n="pt.cases">Cases</dt><dd><span data-t="{indicators.items.P11.hits|int}">1</span></dd></div>
+    <div><dt data-i18n="pt.entities">Companies or buyers involved</dt><dd><span data-t="{indicators.items.P11.entities|int}">1</span></dd></div>
+    <div><dt data-i18n="pt.lots">Lots behind them</dt><dd><span data-t="{indicators.items.P11.evidence_lots|int}">4</span></dd></div>
+  </dl>
+  <div class="ptbreak" id="pt-break-P11" data-id="P11"></div>
+</section>
+<section id="p-P12" class="pt">
+  <h2 data-i18n="pt.P12.name">Short bidding windows as a habit</h2>
+  <p data-i18n="pt.P12.what">A buyer gives less than 7.5 days to bid in at least 50% of its tenders (10 or more), judged within one period: before 2024 short windows were common, from 2024 they are almost absent.</p>
+  <p><strong data-i18n="pt.why">Why it matters:</strong> <span data-i18n="pt.P12.why">short submission periods are a red flag in the Open Contracting Partnership's list.</span></p>
+  <p><strong data-i18n="pt.ordinary">Ordinary explanations:</strong> <span data-i18n="pt.P12.caveat">the rules of the earlier period; urgent purchases. Says nothing about current practice.</span></p>
+  <dl class="ptnums">
+    <div><dt data-i18n="pt.cases">Cases</dt><dd><span data-t="{indicators.items.P12.hits|int}">1</span></dd></div>
+    <div><dt data-i18n="pt.entities">Companies or buyers involved</dt><dd><span data-t="{indicators.items.P12.entities|int}">1</span></dd></div>
+    <div><dt data-i18n="pt.lots">Lots behind them</dt><dd><span data-t="{indicators.items.P12.evidence_lots|int}">10</span></dd></div>
+  </dl>
+  <p class="note" data-i18n="pt.P12.note">All cases are before 2024 (earlier regime).</p>
+  <div class="ptbreak" id="pt-break-P12" data-id="P12"></div>
+</section>
+</main>
+
+<footer><p data-i18n="ft.p">Page built December 10, 2026 from synthetic data. Competition indicators only; nothing here describes a real company or buyer.</p><p data-i18n="ft.author" data-public-only hidden></p></footer>
+<script src="common.js"></script>
+<script src="patterns.js"></script>
+</body>
+</html>

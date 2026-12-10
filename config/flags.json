@@ -1,0 +1,112 @@
+{
+ "min_lots_for_buyer_ranking": 20,
+ "implausible_bid": {
+  "ratio": 10.0
+ },
+ "repeat_winner": {
+  "min_share": 0.5,
+  "min_won_lots": 20,
+  "min_tenders": 3
+ },
+ "co_bidding": {
+  "min_joint_tenders": 8,
+  "min_conditional_share": 0.7,
+  "min_lift": 3.0,
+  "min_distinct_buyers": 2
+ },
+ "low_price_drop": {
+  "max_drop_pct": 1.0,
+  "min_valid_bids": 3
+ },
+ "single_bid_no_drop": {
+  "max_drop_pct": 1.0
+ },
+ "short_submission": {
+  "min_days": 7.5,
+  "floor_days": 6.99,
+  "buyer_min_tenders": 10,
+  "buyer_min_share": 0.5
+ },
+ "entities": {
+  "pairs_min_joint_tenders": 3,
+  "pairs_max_participants": 50
+ },
+ "peer_groups": {
+  "min_buyers": 10,
+  "min_lots": 500,
+  "min_buyer_lots": 20
+ },
+ "patterns": {
+  "P1": {
+   "min_joint_lots": 8,
+   "min_joint_tenders": 3,
+   "min_decided_lots": 8,
+   "min_share": 0.95
+  },
+  "P2": {
+   "min_tenders": 6,
+   "min_companies": 3,
+   "min_wins_each": 2,
+   "min_coparticipation": 0.5,
+   "alt_permutations": 999,
+   "max_p": 0.01
+  },
+  "P3": {
+   "min_second_places": 8,
+   "min_tenders": 3,
+   "max_share_ahead": 0.1
+  },
+  "P4": {
+   "min_lots": 3,
+   "min_tenders": 3,
+   "min_buyers": 2
+  },
+  "P5": {
+   "min_passive_lots": 5,
+   "min_tenders": 3,
+   "min_passive_share": 0.8,
+   "min_lots_elsewhere": 10,
+   "max_passive_share_elsewhere": 0.5
+  },
+  "P6": {
+   "max_below_pct": 1.0,
+   "min_valid_bids": 2,
+   "min_lots": 10,
+   "min_tenders": 3,
+   "min_share": 0.6
+  },
+  "P7": {
+   "warmup_days": 365,
+   "window_days": 90,
+   "value_quantile": 0.99
+  },
+  "P8": {
+   "min_tenders": 20,
+   "min_top_tenders": 3,
+   "min_top1_share": 0.5,
+   "min_hhi": 0.25
+  },
+  "P9": {
+   "min_joint_lots": 6,
+   "min_tenders": 3,
+   "max_cv": 0.02,
+   "min_price_variation": 0.05
+  },
+  "P10": {
+   "min_firm_tenders": 5,
+   "min_joint_tenders": 5,
+   "min_lift": 3.0,
+   "min_share": 0.5
+  },
+  "P11": {
+   "min_events": 3,
+   "min_buyers": 2
+  },
+  "P12": {
+   "era_split_year": 2024
+  },
+  "public": {
+   "min_hits_for_breakdowns": 10
+  }
+ }
+}
