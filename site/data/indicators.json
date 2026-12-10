@@ -6,14 +6,38 @@
  "n_patterns": 12,
  "items": {
   "P1": {
-   "hits": 5,
-   "entities": 10,
-   "evidence_lots": 55,
-   "breakdowns": false,
+   "hits": 31,
+   "entities": 31,
+   "evidence_lots": 314,
+   "breakdowns": true,
+   "by_year": {
+    "2019": 32,
+    "2020": 56,
+    "2021": 46,
+    "2022": 56,
+    "2023": 39,
+    "2024": 32,
+    "2025": 25,
+    "2026": 28
+   },
+   "by_type": {
+    "Goods": 275,
+    "Services": 35,
+    "Works": 4
+   },
+   "by_group": {
+    "agency": 33,
+    "hospital": 233,
+    "ministry": 4,
+    "municipality": 6,
+    "other": 6,
+    "university": 1,
+    "utility": 31
+   },
    "chance": {
-    "expected": 0.7,
+    "expected": 1.2,
     "low": 0,
-    "high": 2,
+    "high": 4,
     "runs": 100,
     "distinguishable": true
    },
@@ -29,7 +53,7 @@
    "evidence_lots": 18,
    "breakdowns": false,
    "chance": {
-    "expected": 0.1,
+    "expected": 0.0,
     "low": 0,
     "high": 1,
     "runs": 100,
@@ -40,9 +64,9 @@
    }
   },
   "P3": {
-   "hits": 4,
-   "entities": 8,
-   "evidence_lots": 40,
+   "hits": 8,
+   "entities": 14,
+   "evidence_lots": 77,
    "breakdowns": false,
    "t": {
     "lots": 8,
@@ -51,9 +75,9 @@
    }
   },
   "P4": {
-   "hits": 3,
-   "entities": 3,
-   "evidence_lots": 12,
+   "hits": 6,
+   "entities": 6,
+   "evidence_lots": 20,
    "breakdowns": false,
    "t": {
     "lots": 3,
@@ -62,35 +86,10 @@
    }
   },
   "P5": {
-   "hits": 14,
-   "entities": 20,
-   "evidence_lots": 112,
-   "breakdowns": true,
-   "by_year": {
-    "2019": 17,
-    "2020": 10,
-    "2021": 9,
-    "2022": 28,
-    "2023": 12,
-    "2024": 15,
-    "2025": 7,
-    "2026": 14
-   },
-   "by_type": {
-    "Goods": 102,
-    "Services": 8,
-    "Works": 2
-   },
-   "by_group": {
-    "agency": 15,
-    "hospital": 26,
-    "ministry": 6,
-    "municipality": 29,
-    "other": 8,
-    "school": 2,
-    "university": 1,
-    "utility": 25
-   },
+   "hits": 2,
+   "entities": 4,
+   "evidence_lots": 13,
+   "breakdowns": false,
    "t": {
     "lots": 5,
     "tenders": 3,
@@ -111,9 +110,9 @@
    }
   },
   "P7": {
-   "hits": 7,
-   "entities": 7,
-   "evidence_lots": 52,
+   "hits": 6,
+   "entities": 6,
+   "evidence_lots": 19,
    "breakdowns": false,
    "t": {
     "days": 90,
@@ -173,9 +172,9 @@
    }
   },
   "P12": {
-   "hits": 3,
-   "entities": 3,
-   "evidence_lots": 123,
+   "hits": 2,
+   "entities": 2,
+   "evidence_lots": 83,
    "breakdowns": false,
    "all_before_year": 2022,
    "t": {

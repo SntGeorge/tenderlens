@@ -65,6 +65,7 @@ DIVISIONS = {
 }
 STATUS_TEXT = {"awarded": "Awarded", "failed": "Failed", "canceled": "Canceled", "evaluation": "Under evaluation"}
 # faults put in on purpose (shares of the objects concerned); not fitted, chosen small
+HOUSE_BACKGROUND = 0.03   # what the house suppliers of a type win besides their seat (measured on seed 7)
 FAULTS = {"buyer_name_variant": 0.05, "no_bid_end_time": 0.01, "no_auction_time": 0.03, "no_first_value": 0.02, "test_lots": 0.002}
 
 
@@ -129,6 +130,7 @@ class Lot:
     bids: list[Bid] = field(default_factory=list)
     rank_all: bool = False          # places over all bids by value (a rejected bid can hold place 1)
     log: bool | None = None         # live log: None = random
+    favourite: int | None = None    # a house supplier of the buyer type: the lead bid when it is valid
 
 
 @dataclass
@@ -244,6 +246,12 @@ class Generator:
             self.weight = {x: w * (m if self.suppliers[x]["masked"] else 1.0) for x, w in self.weight.items()}
         organisations = [x for x in self.suppliers if not self.suppliers[x]["masked"]]
         self.implausible_pool = self.rng.sample(organisations, max(4, n // 60))
+        # concentration by buyer type: every type has ten "house" suppliers (the first ones it favours most); in a share of the type's lots one of
+        # them bids and is the one to beat. The ten then take the top places of the type's winners, and their share of its won lots is about
+        # that share of lots plus a little from the background: the share is ``suppliers.top10_share_by_type`` less HOUSE_BACKGROUND.
+        target = self.p["suppliers"].get("top10_share_by_type", {})
+        self.house = {ty: self.rng.sample(organisations, 10) for ty in sorted(target)}
+        self.house_q = {ty: max(0.0, float(target[ty]) - HOUSE_BACKGROUND) for ty in sorted(target)}
 
     def _passivity(self) -> float:
         """How often a company places no step in a live auction: a quarter are offline bidders (almost never live), the rest bid live mostly.
@@ -333,8 +341,16 @@ class Generator:
                 if t.group != "canceled" or self.rng.random() < 0.3:
                     k = self.n_real(t.group)
                     who = self.bidders(cpv[:2] if cpv else div, when, k)
+                    ty = self.buyers[buyer]["type"]
+                    fav = None
+                    if ty in self.house and self.rng.random() < self.house_q[ty]:   # a house supplier of the buyer type takes a seat and is the one to beat
+                        fav = self.rng.choices(self.house[ty], [1 / (i + 1) for i in range(10)])[0]
+                        if fav not in who:   # it takes the seat of a named company, so the masked share of bids stays as set
+                            named = [i for i, x in enumerate(who) if not self.suppliers[x]["masked"]]
+                            who[named[-1] if named else -1] = fav
                     for sid in who:
-                        lot.bids.append(Bid(sid, rejected=self.rng.random() < self.p_rejected(len(who))))
+                        lot.bids.append(Bid(sid, rejected=sid != fav and self.rng.random() < self.p_rejected(len(who))))
+                    lot.favourite = fav
                     # implausible bids come from a small pool of companies (``lots_with_implausible_share`` of the lots get some)
                     for sid in self.implausible_bidders():
                         lot.bids.append(Bid(sid, implausible=True, rejected=self.rng.random() < 0.95))
@@ -434,7 +450,8 @@ class Generator:
             free = [x for x in todo if not x.rejected]
             nv = min(5, max(1, len([x for x in real if not x.rejected])))
             best = self.price(est, min(95.0, self.drops[nv](self.rng)))
-            lead = self.rng.choice(free or todo)
+            fav = [x for x in free if x.sid == lot.favourite] if lot.favourite is not None else []
+            lead = fav[0] if fav else self.rng.choice(free or todo)
             for x in todo:
                 x.value = best if x is lead else round(best * (1 + self.rng.uniform(0.005, 0.18)), 2)
             rej = [x for x in todo if x.rejected and x is not lead]

@@ -133,3 +133,9 @@ test("network layout: centre in the middle, first ring of at most max1, second r
   for (const k of Object.keys(L.pos)) { const [x, y] = L.pos[k]; assert.ok(x >= 0 && x <= L.W && y >= 0 && y <= L.H, k); }
   assert.ok(!("f12" in L.pos));
 });
+
+test("network layout: every second-ring company has one first-ring parent, the one it was dealt to", () => {
+  const rows = [{ a: "c", b: "f1", n_tenders: 9 }, { a: "c", b: "f2", n_tenders: 8 }, { a: "f1", b: "s1", n_tenders: 3 }, { a: "f2", b: "s1", n_tenders: 2 }, { a: "f2", b: "s2", n_tenders: 1 }];
+  const L = require("../netlayout.js").networkLayout("c", rows, 10, 30);
+  assert.deepEqual(L.parent, { s1: "f1", s2: "f2" });
+});

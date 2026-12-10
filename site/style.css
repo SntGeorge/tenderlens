@@ -339,3 +339,14 @@ a.g-node:focus { outline: none; }
 .g-halo { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
 .g-bar.g-acc-fill { fill: var(--acc); }
 .paper .gcard { content-visibility: auto; contain-intrinsic-size: auto 640px; }   /* the cards below the first screen are laid out only when they come near */
+.g-s0 { stroke: var(--acc); }
+.g-s1 { stroke: #6f6a62; }
+.g-s2 { stroke: #8b857c; stroke-dasharray: 7 4; }
+.g-s3 { stroke: #a8a197; stroke-dasharray: 2 4; }
+.g-leader { fill: none; stroke: var(--gray2); stroke-width: 1; }
+.g-edge-faint { stroke: var(--gray2); stroke-opacity: .25; }
+.g-gap line { stroke: var(--gray); stroke-width: 1.4; }
+.g-hitbox { fill: transparent; }
+.g-chips { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; font-size: 13px; color: var(--ink); }
+.g-chip { display: inline-flex; align-items: center; gap: 6px; }
+.g-chip svg { display: block; }

@@ -60,12 +60,12 @@ Each synthetic dataset contains one planted case of each of the 12 patterns (`sy
 
 | seed | planted cases found | other hits | of them on planted companies | background |
 |-----:|--------------------:|-----------:|-----------------------------:|-----------:|
-| 7 (the demo) | 12 of 12 | 30 | 6 | 24 |
-| 1 | 12 of 12 | 35 | 6 | 29 |
-| 2 | 12 of 12 | 28 | 6 | 22 |
-| 3 | 12 of 12 | 29 | 7 | 22 |
+| 7 (the demo) | 12 of 12 | 49 | 6 | 43 |
+| 1 | 12 of 12 | 46 | 6 | 40 |
+| 2 | 12 of 12 | 65 | 8 | 57 |
+| 3 | 12 of 12 | 62 | 6 | 56 |
 
-Recall on the planted cases is 100% on all four seeds. Precision against the planted answers alone would be low (12 of 42 on seed 7), and
+Recall on the planted cases is 100% on all four seeds. Precision against the planted answers alone would be low (12 of 61 on seed 7), and
 that is expected rather than a defect. The other hits come from two places:
 
 * **Planted cases seen by a second pattern.** The companies and buyers of one planted case often fit a neighbouring pattern as well (a
@@ -73,7 +73,9 @@ that is expected rather than a defect. The other hits come from two places:
   that was planted.
 * **Background coincidences.** The generator draws thousands of ordinary bids from skewed distributions: a few big buyers, a few busy
   suppliers, round estimates, small price drops. At the configured thresholds some ordinary companies cross a line by chance; such hits fall on
-  the patterns about one busy supplier or one pair (P1, P3, P4, P5, P7; most of them P5, permanent runner-up), where a busy supplier in a small market looks the same as a planted one.
+  the patterns about one busy supplier or one pair (P1, P3, P4, P5, P7), where a busy supplier in a small market looks the same as a planted one.
+  Most of them are P1 (dominant pair): every buyer type has a few favourite suppliers (that is what makes its concentration curve), and two
+  favourites of the same type meet in many lots, as they would in a real market with a few big suppliers.
   Real data has the same effect, which is why a hit is a reason to look closer and the null models matter.
 
 The demo's numbers are in `site/data/findability.json` and on the patterns page; the other seeds come from the commands above with `--seed`.

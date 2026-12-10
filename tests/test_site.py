@@ -155,3 +155,9 @@ def test_javascript_unit_tests():
 
 def test_no_year_is_marked_incomplete_on_the_synthetic_data():
     assert json.loads((SITE / "data" / "by_year.json").read_text(encoding="utf-8"))["possibly_incomplete_years"] == []
+
+
+def test_small_multiples_leave_out_years_with_few_lots():
+    g = json.loads((SITE / "data" / "gallery.json").read_text(encoding="utf-8"))
+    rows = [r for s in g["small_multiples"] for r in s["years"]]
+    assert all((r["pct"] is None) == (r["lots"] < g["small_min_lots"]) for r in rows) and any(r["pct"] is None for r in rows)

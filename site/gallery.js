@@ -146,31 +146,56 @@
 
   // 3. a beeswarm: the winner's price drop by the number of valid bids, the median marked
   function drawSwarm(box) {
-    var gr = D.gallery.swarm.groups, W = widthOf(box), L = Math.max.apply(null, gr.map(function (g) { return textW(t("g.swarm.group", { n: g.valid_bids })); })) + 16, R = 16, T = 10, band = 64, H = T + band * gr.length + 34;
-    var s = svgBox(box, W, H, heading("swarm")), lo = -5, hi = 100, x = scale(lo, hi, L, W - R), rad = W < 560 ? 2.2 : 3;
+    var gr = D.gallery.swarm.groups, W = widthOf(box), L = Math.max.apply(null, gr.map(function (g) { return textW(t("g.swarm.group", { n: g.valid_bids })); })) + 16;
+    var R = 16, T = 4, lab = 18, hmax = W < 560 ? 52 : 72, lo = -5, hi = 100, x = scale(lo, hi, L, W - R), rad = W < 560 ? 2.2 : 3;
+    var rows = gr.map(function (g) { return swarmRow(g, x, lo, hi, rad, hmax); }), H = T + rows.reduce(function (a, r) { return a + lab + 2 * r.h + 6; }, 0) + 28;
+    var s = svgBox(box, W, H, heading("swarm")), cy = T;
     [0, 25, 50, 75, 100].forEach(function (v) {
-      s.appendChild(sv("line", { "class": "g-grid", x1: r1(x(v)), x2: r1(x(v)), y1: T, y2: H - 30 }));
-      s.appendChild(sv("text", { "class": "g-tick", x: r1(x(v)), y: H - 12, "text-anchor": "middle" }, v + "%"));
+      s.appendChild(sv("line", { "class": "g-grid", x1: r1(x(v)), x2: r1(x(v)), y1: T, y2: H - 24 }));
+      s.appendChild(sv("text", { "class": "g-tick", x: r1(x(v)), y: H - 8, "text-anchor": "middle" }, v + "%"));
     });
     gr.forEach(function (g, j) {
-      var cy = T + (j + 0.5) * band, xs = g.sample.map(function (v) { return x(Math.max(lo, Math.min(hi, v))); }), off = beeswarm(xs, rad, band / 2 - 4);
-      s.appendChild(sv("text", { "class": "g-lbl", x: L - 10, y: r1(cy) + 4, "text-anchor": "end" }, t("g.swarm.group", { n: g.valid_bids })));
-      g.sample.forEach(function (v, i) {
-        s.appendChild(tipped(sv("circle", { "class": "g-pt", cx: r1(xs[i]), cy: r1(cy + off[i]), r: rad }), t("g.swarm.tip", { n: g.valid_bids, v: pct(v) })));
-      });
+      var row = rows[j], top = cy, mid = cy + lab + row.h;
+      s.appendChild(sv("text", { "class": "g-lbl", x: L - 10, y: r1(mid) + 4, "text-anchor": "end" }, t("g.swarm.group", { n: g.valid_bids })));
+      row.pts.forEach(function (p) { s.appendChild(tipped(sv("circle", { "class": "g-pt", cx: r1(p.x), cy: r1(mid + p.off), r: rad }), t("g.swarm.tip", { n: g.valid_bids, v: pct(p.v) }))); });
       if (g.median != null) {
-        var mx = r1(x(g.median));
-        s.appendChild(tipped(sv("line", { "class": "g-median g-acc-stroke", x1: mx, x2: mx, y1: r1(cy - band / 2 + 4), y2: r1(cy + band / 2 - 4) }), t("g.swarm.tip_median", { n: g.valid_bids, v: pct(g.median), lots: nf(g.lots) })));
-        s.appendChild(sv("text", { "class": "g-direct g-acc-text g-halo", x: mx + 6, y: r1(cy - band / 2 + 12) }, (j === 0 ? t("g.swarm.median") + " " : "") + pct(g.median)));
+        var mx = r1(x(Math.max(lo, Math.min(hi, g.median))));
+        s.appendChild(tipped(sv("line", { "class": "g-median g-acc-stroke", x1: mx, x2: mx, y1: r1(top + lab - 2), y2: r1(mid + row.h) }), t("g.swarm.tip_median", { n: g.valid_bids, v: pct(g.median), lots: nf(g.lots) })));
+        var label = (j === 0 ? t("g.swarm.median") + " " : "") + pct(g.median), right = mx + textW(label, 14) + 8 > W;
+        s.appendChild(sv("text", { "class": "g-direct g-acc-text", x: right ? mx - 4 : mx + 4, y: r1(top + lab - 5), "text-anchor": right ? "end" : "start" }, label));
       }
+      if (row.k > 1) { s.appendChild(sv("text", { "class": "g-tick", x: L - 10, y: r1(mid) + 19, "text-anchor": "end" }, t("g.swarm.thinned", { k: row.k }))); }   // under the row's name
+      cy = mid + row.h + 6;
     });
+  }
+  // one row of the beeswarm: as tall as its densest spot needs, up to hmax; beyond that every k-th dot is kept until the rest fit
+  function swarmRow(g, x, lo, hi, rad, hmax) {
+    for (var k = 1; k <= 20; k++) {
+      var vals = g.sample.filter(function (v, i) { return i % k === 0; }), xs = vals.map(function (v) { return x(Math.max(lo, Math.min(hi, v))); });
+      var off = beeswarm(xs, rad, Infinity), need = off.reduce(function (m, o) { return Math.max(m, Math.abs(o)); }, 0) + rad + 1;
+      if (need <= hmax || k === 20) {
+        return { h: Math.max(14, Math.min(hmax, need)), shown: vals.length, k: k, pts: vals.map(function (v, i) { return { v: v, x: xs[i], off: Math.max(-hmax + rad, Math.min(hmax - rad, off[i])) }; }) };
+      }
+    }
   }
 
   // 4. concentration curves: the share of won lots that the top N suppliers of a buyer type hold; the first type in the accent colour
   function drawConc(box) {
-    var c = D.gallery.concentration, W = widthOf(box), H = 320, L = 44, T = 16, B = 40;
-    var R = Math.min(Math.round(W * 0.42), Math.max.apply(null, c.types.map(function (x) { return textW(t("x.b.group." + x.type), 14); })) + 14);
-    var s = svgBox(box, W, H, heading("conc")), ymax = niceMax(Math.max.apply(null, c.types.map(function (x) { return x.top_n_pct[x.top_n_pct.length - 1] || 0; })) * 1.1);
+    var c = D.gallery.concentration, W = widthOf(box), narrow = W < 560, H = narrow ? 260 : 320, L = 44, T = 16, B = 40;
+    var names = c.types.map(function (x) { return t("x.b.group." + x.type); });
+    var R = narrow ? 14 : Math.max.apply(null, names.map(function (n) { return textW(n, 14); })) + 40;
+    while (box.firstChild) { box.removeChild(box.firstChild); }
+    if (narrow) {   // a phone: the names as chips above the chart, each with its line style, so the chart keeps its width
+      var chips = el("div", "g-chips");
+      c.types.forEach(function (ty, i) {
+        var chip = el("span", "g-chip"), sw = sv("svg", { width: 26, height: 10, "aria-hidden": "true" });
+        sw.appendChild(sv("line", { "class": "g-line g-s" + i, x1: 1, x2: 25, y1: 5, y2: 5 }));
+        chip.appendChild(sw); chip.appendChild(el("span", "", names[i])); chips.appendChild(chip);
+      });
+      box.appendChild(chips);
+    }
+    var holder = el("div", ""); box.appendChild(holder);
+    var s = svgBox(holder, W, H, heading("conc")), ymax = niceMax(Math.max.apply(null, c.types.map(function (x) { return x.top_n_pct[x.top_n_pct.length - 1] || 0; })) * 1.1);
     var x = scale(1, c.top, L, W - R), y = scale(0, ymax, H - B, T);
     [0, ymax / 2, ymax].forEach(function (v) {
       s.appendChild(sv("line", { "class": "g-grid", x1: L, x2: W - R, y1: r1(y(v)), y2: r1(y(v)) }));
@@ -179,23 +204,22 @@
     [1, 5, 10, 15, 20].filter(function (n) { return n <= c.top; }).forEach(function (n) { s.appendChild(sv("text", { "class": "g-tick", x: r1(x(n)), y: H - B + 18, "text-anchor": "middle" }, String(n))); });
     s.appendChild(sv("text", { "class": "g-tick", x: r1((L + W - R) / 2), y: H - 6, "text-anchor": "middle" }, t("g.conc.x")));
     var ends = [];
-    c.types.slice().reverse().forEach(function (ty, jj) {
-      var acc = jj === c.types.length - 1, v = ty.top_n_pct, name = t("x.b.group." + ty.type);
-      s.appendChild(sv("path", { "class": "g-line " + (acc ? "g-acc-stroke" : "g-gray-stroke"), d: v.map(function (p, i) { return (i ? "L" : "M") + r1(x(i + 1)) + " " + r1(y(p)); }).join(" ") }));
-      v.forEach(function (p, i) { s.appendChild(tipped(sv("circle", { "class": "g-hit", cx: r1(x(i + 1)), cy: r1(y(p)), r: 6 }), t("g.conc.tip", { type: name, n: i + 1, v: pct(p) }))); });
-      ends.push({ y: y(v[v.length - 1]), name: name, acc: acc, last: v[v.length - 1] });
-    });
-    ends.sort(function (a, b) { return a.y - b.y; });
-    for (var i = 1; i < ends.length; i++) {   // labels do not overlap (a two-line label takes more room)
-      ends[i].y = Math.max(ends[i].y, ends[i - 1].y + (textW(ends[i - 1].name, 14) > R - 10 ? 30 : 15));
+    for (var i = c.types.length - 1; i >= 0; i--) {   // the first type (most won lots) last, so its accent line is on top
+      var v = c.types[i].top_n_pct;
+      s.appendChild(sv("path", { "class": "g-line g-s" + i, d: v.map(function (p, n) { return (n ? "L" : "M") + r1(x(n + 1)) + " " + r1(y(p)); }).join(" ") }));
+      v.forEach(function (p, n) { s.appendChild(tipped(sv("circle", { "class": "g-hit", cx: r1(x(n + 1)), cy: r1(y(p)), r: 6 }), t("g.conc.tip", { type: names[i], n: n + 1, v: pct(p) }))); });
+      ends.push({ i: i, y0: y(v[v.length - 1]), y: y(v[v.length - 1]) });
     }
-    ends.forEach(function (e) {   // a long name takes two lines when the label column is narrow
-      var tx = sv("text", { "class": "g-direct " + (e.acc ? "g-acc-text" : "g-gray-text"), x: W - R + 8, y: r1(e.y) + 4 }), words = e.name.split(" ");
-      if (textW(e.name, 14) > R - 10 && words.length > 1) {
-        tx.appendChild(sv("tspan", { x: W - R + 8 }, words[0]));
-        tx.appendChild(sv("tspan", { x: W - R + 8, dy: 15 }, words.slice(1).join(" ")));
-      } else { tx.textContent = e.name; }
-      s.appendChild(tx);
+    if (narrow) { return; }
+    // direct labels: spread at least 18 px apart (top to bottom, then pushed back up if the last one falls off), each with a leader to its line
+    ends.sort(function (a, b) { return a.y0 - b.y0; });
+    for (var k = 1; k < ends.length; k++) { ends[k].y = Math.max(ends[k].y, ends[k - 1].y + 18); }
+    var over = ends[ends.length - 1].y - (H - B);
+    if (over > 0) { ends.forEach(function (e) { e.y -= over; }); for (k = ends.length - 2; k >= 0; k--) { ends[k].y = Math.min(ends[k].y, ends[k + 1].y - 18); } }
+    var xe = r1(x(c.top));
+    ends.forEach(function (e) {
+      s.appendChild(sv("polyline", { "class": "g-leader", points: xe + "," + r1(e.y0) + " " + (xe + 10) + "," + r1(e.y0) + " " + (xe + 20) + "," + r1(e.y) }));
+      s.appendChild(sv("text", { "class": "g-direct " + (e.i === 0 ? "g-acc-text" : "g-gray-text"), x: xe + 24, y: r1(e.y) + 4 }, names[e.i]));
     });
   }
 
@@ -211,10 +235,12 @@
     var s = svgBox(box, L.W, L.H, heading("net"));
     s.setAttribute("class", "gsvg gnet"); s.removeAttribute("width"); s.removeAttribute("height");
     var maxT = N.pairs.reduce(function (m, p) { return Math.max(m, p.n_tenders); }, 1);
-    N.pairs.forEach(function (p) {
+    var r1set = {}; L.ring1.forEach(function (k) { r1set[k] = true; });
+    N.pairs.forEach(function (p) {   // centre - first ring, first ring - its own second-ring partners; first ring among itself faint; nothing else
       if (!pos[p.a] || !pos[p.b]) { return; }
-      var inner = p.a === N.center || p.b === N.center;
-      s.appendChild(tipped(sv("line", { "class": inner ? "g-edge g-edge1" : "g-edge", x1: pos[p.a][0], y1: pos[p.a][1], x2: pos[p.b][0], y2: pos[p.b][1],
+      var inner = p.a === N.center || p.b === N.center, tree = L.parent[p.a] === p.b || L.parent[p.b] === p.a, among = r1set[p.a] && r1set[p.b];
+      if (!inner && !tree && !among) { return; }
+      s.appendChild(tipped(sv("line", { "class": inner ? "g-edge g-edge1" : among ? "g-edge g-edge-faint" : "g-edge", x1: pos[p.a][0], y1: pos[p.a][1], x2: pos[p.b][0], y2: pos[p.b][1],
         "stroke-width": r1(0.8 + 4.5 * Math.sqrt(p.n_tenders / maxT)) }), t("g.net.tip_pair", { a: names[p.a], b: names[p.b], n: nf(p.n_tenders), lots: nf(p.n_lots) })));
     });
     Object.keys(pos).forEach(function (k) {
@@ -246,14 +272,31 @@
       var s = sv("svg", { viewBox: "0 0 " + cw + " " + H, width: cw, height: H, role: "img", "aria-label": name, "class": "gsvg" });
       cell.appendChild(s);
       s.appendChild(sv("text", { "class": "g-lbl g-strong", x: L, y: 14 }, name));
-      var x = scale(y0, y1, L, cw - R), y = scale(0, ymax, H - B, T);
+      var x = scale(y0, y1, L, cw - R), y = scale(0, ymax, H - B, T), by = {}, seg = [], segs = [], minL = D.gallery.small_min_lots || 0;
+      x0.years.forEach(function (r) { by[r.year] = r; });
       s.appendChild(sv("line", { "class": "g-grid", x1: L, x2: cw - R, y1: H - B, y2: H - B }));
-      if (!rows.length) { return; }
-      s.appendChild(sv("path", { "class": "g-line g-gray-stroke", d: rows.map(function (r, i) { return (i ? "L" : "M") + r1(x(r.year)) + " " + r1(y(r.pct)); }).join(" ") }));
+      for (var yr = y0; yr <= y1; yr++) {   // a year with too few lots (or none) breaks the line and gets a small cross on the axis
+        var r = by[yr];
+        if (r && r.pct != null) { seg.push(r); continue; }
+        if (seg.length) { segs.push(seg); seg = []; }
+        var gx = r1(x(yr)), g = sv("g", { "class": "g-gap" });
+        g.appendChild(sv("line", { x1: gx - 3, x2: gx + 3, y1: H - B - 3, y2: H - B + 3 }));
+        g.appendChild(sv("line", { x1: gx - 3, x2: gx + 3, y1: H - B + 3, y2: H - B - 3 }));
+        g.appendChild(sv("rect", { "class": "g-hitbox", x: gx - 6, y: H - B - 6, width: 12, height: 12 }));
+        s.appendChild(tipped(g, t("g.small.tip_few", { type: name, year: yr, n: nf(r ? r.lots : 0), min: nf(minL) })));
+      }
+      if (seg.length) { segs.push(seg); }
+      segs.forEach(function (sg) {
+        if (sg.length > 1) { s.appendChild(sv("path", { "class": "g-line g-gray-stroke", d: sg.map(function (r, i) { return (i ? "L" : "M") + r1(x(r.year)) + " " + r1(y(r.pct)); }).join(" ") })); }
+        else { s.appendChild(sv("circle", { "class": "g-pt", cx: r1(x(sg[0].year)), cy: r1(y(sg[0].pct)), r: 2.5 })); }
+      });
       rows.forEach(function (r) { s.appendChild(tipped(sv("circle", { "class": "g-hit", cx: r1(x(r.year)), cy: r1(y(r.pct)), r: 6 }), t("g.small.tip", { type: name, year: r.year, v: pct(r.pct), n: nf(r.lots) }))); });
-      var last = rows[rows.length - 1];
-      s.appendChild(sv("circle", { "class": "g-dot g-acc-fill", cx: r1(x(last.year)), cy: r1(y(last.pct)), r: 3.5 }));
-      s.appendChild(sv("text", { "class": "g-tick g-acc-text", x: r1(x(last.year)) + 6, y: r1(y(last.pct)) + 4 }, nf(last.pct, 0) + "%"));
+      if (!rows.length) { s.appendChild(sv("text", { "class": "g-tick", x: L, y: r1((T + H - B) / 2) }, t("g.small.none", { min: nf(minL) }))); }
+      else {
+        var last = rows[rows.length - 1];
+        s.appendChild(sv("circle", { "class": "g-dot g-acc-fill", cx: r1(x(last.year)), cy: r1(y(last.pct)), r: 3.5 }));
+        s.appendChild(sv("text", { "class": "g-tick g-acc-text", x: r1(x(last.year)) + 6, y: r1(y(last.pct)) + 4 }, nf(last.pct, 0) + "%"));
+      }
       s.appendChild(sv("text", { "class": "g-tick", x: L, y: H - 3 }, String(y0)));
       s.appendChild(sv("text", { "class": "g-tick", x: cw - R, y: H - 3, "text-anchor": "end" }, String(y1)));
     });

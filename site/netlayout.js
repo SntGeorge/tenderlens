@@ -26,7 +26,8 @@
       var c = kids[k], m = c.length;
       c.forEach(function (kk, j) { var b = a + (m > 1 ? (j / (m - 1) - 0.5) * sector * 0.8 : 0); pos[kk] = [r1(cx + R2 * Math.cos(b)), r1(cy + R2 * Math.sin(b))]; });
     });
-    return { pos: pos, ring1: ring1, ring2: Object.keys(pos).filter(function (k) { return k !== center && ring1.indexOf(k) < 0; }), W: W, H: H, cx: cx };
+    var parent = {}; ring1.forEach(function (k) { kids[k].forEach(function (kk) { parent[kk] = k; }); });
+    return { pos: pos, ring1: ring1, parent: parent, ring2: Object.keys(pos).filter(function (k) { return k !== center && ring1.indexOf(k) < 0; }), W: W, H: H, cx: cx };
   }
   return { networkLayout: networkLayout };
 });

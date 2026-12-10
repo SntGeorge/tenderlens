@@ -196,6 +196,7 @@ SWARM_GROUPS = ("1", "2", "3", "4", "5+")   # gallery: the winner's drop by the 
 SWARM_POINTS = 160                          # points per group: an even sample over the lots in a fixed order (tid, lot)
 CONC_TOP = 20                               # concentration curve: the top 1..20 suppliers of a buyer type
 CONC_TYPES = 4                              # the buyer types with most won lots
+SMALL_MIN_LOTS = 50                         # small multiples: a year of a buyer type with fewer lots gets no point (a share of a few lots jumps around)
 
 
 def _gallery(con) -> dict:
@@ -231,7 +232,7 @@ def _gallery(con) -> dict:
     small = {}
     for ty, y, n, k in con.execute("""SELECT t.btype, p.yr, count(*), count(*) FILTER (WHERE p.single OR p.elim) FROM pop p JOIN tinfo t USING (tid)
                                       WHERE p.yr IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2""").fetchall():
-        small.setdefault(ty, []).append({"year": y, "lots": n, "pct": _pct(k, n)})
+        small.setdefault(ty, []).append({"year": y, "lots": n, "pct": _pct(k, n) if n >= SMALL_MIN_LOTS else None})
     n_t, n_l, n_b, n_v, n_w = con.execute("""SELECT (SELECT count(*) FROM tenders), (SELECT count(*) FROM lots), (SELECT count(*) FROM bids),
         (SELECT count(*) FROM bj WHERE NOT excluded AND NOT rejected), (SELECT count(*) FROM winner)""").fetchone()
     return {"population": {"one_valid_bid": "lots of awarded tenders with at least one valid bid", "season": "all lots, by the tender's publication month",
@@ -240,7 +241,7 @@ def _gallery(con) -> dict:
             "one_valid_bid_by_year": one, "season": {"years": years, "lots": [grid[y] for y in years]},
             "swarm": {"points_per_group": SWARM_POINTS, "groups": groups},
             "concentration": {"top": CONC_TOP, "types": conc},
-            "small_multiples": [{"type": ty, "years": rows} for ty, rows in sorted(small.items())],
+            "small_multiples": [{"type": ty, "years": rows} for ty, rows in sorted(small.items())], "small_min_lots": SMALL_MIN_LOTS,
             "funnel": [{"step": "tenders", "n": n_t}, {"step": "lots", "n": n_l}, {"step": "bids", "n": n_b}, {"step": "valid_bids", "n": n_v}, {"step": "winners", "n": n_w}]}
 
 
